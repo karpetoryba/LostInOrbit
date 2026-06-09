@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Lost in Space</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cyan:   #00f5ff;
+      --purple: #bf00ff;
+      --blue:   #0066ff;
+      --glow-c: #00f5ff;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #000010;
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* ── Stars canvas ── */
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    /* ── Grid overlay ── */
+    .grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background-image:
+        linear-gradient(rgba(0,245,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,255,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridMove 20s linear infinite;
+    }
+    @keyframes gridMove {
+      from { background-position: 0 0; }
+      to   { background-position: 60px 60px; }
+    }
+
+    /* ── Scanline ── */
+    .scanline {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0,0,0,.15) 3px,
+        rgba(0,0,0,.15) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* ── Main layout ── */
+    .scene {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      gap: 0;
+      user-select: none;
+    }
+
+    /* ── Astronaut ── */
+    .astronaut-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin-bottom: -10px;
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50%       { transform: translateY(-28px) rotate(3deg); }
+    }
+    .astronaut-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 18px var(--cyan)) drop-shadow(0 0 40px var(--purple));
+    }
+
+    /* Placeholder shown when no image */
+    .astro-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 120px;
+      filter: drop-shadow(0 0 18px var(--cyan));
+    }
+
+    /* ── 404 block ── */
+    .error-block {
+      position: relative;
+      text-align: center;
+    }
+
+    .error-404 {
+      font-size: clamp(90px, 18vw, 200px);
+      font-weight: 900;
+      letter-spacing: .05em;
+      line-height: 1;
+      color: transparent;
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--purple) 60%, var(--blue) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      text-shadow: none;
+      position: relative;
+      animation: blink404 2.4s step-start infinite;
+    }
+
+    /* Glitch pseudo-layers */
+    .error-404::before,
+    .error-404::after {
+      content: '404';
+      position: absolute;
+      inset: 0;
+      background: inherit;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .error-404::before {
+      animation: glitch1 2.4s infinite;
+      clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+    }
+    .error-404::after {
+      animation: glitch2 2.4s infinite;
+      clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+    }
+
+    @keyframes blink404 {
+      0%, 94%, 100% { opacity: 1; }
+      95%, 97%      { opacity: 0; }
+      96%, 98%      { opacity: 1; }
+      99%           { opacity: 0; }
+    }
+
+    @keyframes glitch1 {
+      0%,100%  { transform: translate(0); opacity: 0; }
+      10%,30%  { transform: translate(-4px, 2px); opacity: .7; }
+      20%      { transform: translate(4px,-2px);  opacity: .5; }
+    }
+    @keyframes glitch2 {
+      0%,100%  { transform: translate(0); opacity: 0; }
+      15%,35%  { transform: translate(4px,-3px); opacity: .6; }
+      25%      { transform: translate(-4px,3px);  opacity: .4; }
+    }
+
+    /* Glow border around 404 */
+    .error-glow {
+      position: absolute;
+      inset: -6px;
+      border-radius: 8px;
+      background: transparent;
+      box-shadow:
+        0 0 20px var(--cyan),
+        0 0 60px rgba(0,245,255,.2),
+        inset 0 0 20px rgba(0,245,255,.05);
+      animation: glowPulse 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes glowPulse {
+      0%, 100% { opacity: .6; box-shadow: 0 0 20px var(--cyan), 0 0 60px rgba(0,245,255,.2); }
+      50%      { opacity: 1;  box-shadow: 0 0 40px var(--cyan), 0 0 100px rgba(0,245,255,.4), 0 0 160px rgba(191,0,255,.2); }
+    }
+
+    /* ── Status line ── */
+    .status-line {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(11px, 2vw, 14px);
+      color: var(--cyan);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      margin-top: 10px;
+      opacity: .8;
+      animation: fadeInUp .8s .4s both;
+    }
+
+    /* ── Sub-text ── */
+    .sub-text {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(12px, 2.2vw, 16px);
+      color: rgba(255,255,255,.55);
+      margin-top: 18px;
+      letter-spacing: .1em;
+      max-width: 480px;
+      text-align: center;
+      animation: fadeInUp .8s .6s both;
+    }
+
+    /* ── Back button ── */
+    .btn-home {
+      margin-top: 36px;
+      padding: 14px 40px;
+      border: 2px solid var(--cyan);
+      background: transparent;
+      color: var(--cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: color .3s;
+      animation: fadeInUp .8s .8s both;
+    }
+    .btn-home::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--cyan);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .35s ease;
+      z-index: -1;
+    }
+    .btn-home:hover { color: #000; }
+    .btn-home:hover::before { transform: scaleX(1); }
+
+    /* ── Floating particles ── */
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: drift linear infinite;
+    }
+
+    /* ── Corner decorations ── */
+    .corner {
+      position: fixed;
+      z-index: 3;
+      width: 60px;
+      height: 60px;
+      pointer-events: none;
+    }
+    .corner--tl { top: 20px; left: 20px;
+      border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
+    .corner--tr { top: 20px; right: 20px;
+      border-top: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
+    .corner--bl { bottom: 20px; left: 20px;
+      border-bottom: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
+    .corner--br { bottom: 20px; right: 20px;
+      border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
+
+    /* ── HUD info ── */
+    .hud {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: rgba(0,245,255,.4);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes drift {
+      from { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      to   { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="stars-canvas"></canvas>
+  <div class="grid"></div>
+  <div class="scanline"></div>
+
+  <!-- Corner HUD decorations -->
+  <div class="corner corner--tl"></div>
+  <div class="corner corner--tr"></div>
+  <div class="corner corner--bl"></div>
+  <div class="corner corner--br"></div>
+
+  <!-- Floating particles container -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Main scene -->
+  <div class="scene">
+
+    <!-- Astronaut -->
+    <div class="astronaut-wrap" id="astronautWrap">
+      <!-- Если в папке images/ есть astronaut.png/jpg/gif — он появится автоматически -->
+      <!-- If no image found, emoji placeholder is shown -->
+    </div>
+
+    <!-- 404 -->
+    <div class="error-block">
+      <div class="error-glow"></div>
+      <div class="error-404">404</div>
+    </div>
+
+    <div class="status-line">⚠ SIGNAL_LOST &nbsp;·&nbsp; PAGE_NOT_FOUND &nbsp;·&nbsp; ERR_DEEP_SPACE</div>
+    <div class="sub-text">
+      Страница потеряна в открытом космосе.<br>
+      Связь с сервером разорвана на орбите.
+    </div>
+
+    <a class="btn-home" href="/">&#x2190; &nbsp;Вернуться на базу</a>
+  </div>
+
+  <div class="hud" id="hud">КООРДИНАТЫ: 00.000°N &nbsp;·&nbsp; 00.000°E &nbsp;·&nbsp; ALT: ∞ km</div>
+
+  <script>
+    /* ── Stars ── */
+    const canvas = document.getElementById('stars-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width  = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const STAR_COUNT = 320;
+    const stars = Array.from({ length: STAR_COUNT }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.6 + 0.2,
+      speed: Math.random() * 0.3 + 0.05,
+      alpha: Math.random(),
+      dalpha: (Math.random() * 0.012 + 0.004) * (Math.random() < 0.5 ? 1 : -1),
+      hue: Math.random() < 0.15 ? `hsl(${180 + Math.random()*60},100%,80%)` : '#fff',
+    }));
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.alpha += s.dalpha;
+        if (s.alpha <= 0 || s.alpha >= 1) s.dalpha *= -1;
+        s.y -= s.speed;
+        if (s.y < 0) { s.y = canvas.height; s.x = Math.random() * canvas.width; }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.hue;
+        ctx.globalAlpha = Math.max(0, Math.min(1, s.alpha));
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      /* Nebula blobs */
+      const blobs = [
+        { x: canvas.width*.15, y: canvas.height*.3,  r: 200, c: 'rgba(100,0,200,.07)' },
+        { x: canvas.width*.85, y: canvas.height*.6,  r: 260, c: 'rgba(0,180,255,.06)' },
+        { x: canvas.width*.5,  y: canvas.height*.8,  r: 180, c: 'rgba(180,0,255,.05)' },
+      ];
+      blobs.forEach(b => {
+        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+        g.addColorStop(0, b.c);
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(drawStars);
+    }
+    drawStars();
+
+    /* ── Particles ── */
+    const pContainer = document.getElementById('particles');
+    for (let i = 0; i < 25; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 5 + 2;
+      const colors = ['#00f5ff','#bf00ff','#0066ff','#ffffff'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      Object.assign(p.style, {
+        width:  size + 'px',
+        height: size + 'px',
+        left:   Math.random() * 100 + 'vw',
+        background: color,
+        boxShadow: `0 0 ${size*3}px ${color}`,
+        animationDuration: (Math.random() * 18 + 10) + 's',
+        animationDelay:    (Math.random() * 12) + 's',
+      });
+      pContainer.appendChild(p);
+    }
+
+    /* ── Astronaut image auto-detect ── */
+    const wrap = document.getElementById('astronautWrap');
+    const exts = ['png','jpg','jpeg','gif','webp','svg'];
+    const names = ['astronaut','cosmonaut','space'];
+
+    function tryImage(list) {
+      if (!list.length) {
+        wrap.innerHTML = '<div class="astro-placeholder">👨‍🚀</div>';
+        return;
+      }
+      const src = list.shift();
+      const img = new Image();
+      img.onload = () => { wrap.innerHTML = ''; wrap.appendChild(img); };
+      img.onerror = () => tryImage(list);
+      img.alt = 'astronaut';
+      img.draggable = false;
+      const candidates = [];
+      names.forEach(n => exts.forEach(e => candidates.push(`images/${n}.${e}`)));
+      img.src = src;
+    }
+
+    const candidates = [];
+    names.forEach(n => exts.forEach(e => candidates.push(`images/${n}.${e}`)));
+    tryImage(candidates);
+
+    /* ── HUD live coords ── */
+    const hud = document.getElementById('hud');
+    setInterval(() => {
+      const lat = (Math.random() * 180 - 90).toFixed(3);
+      const lon = (Math.random() * 360 - 180).toFixed(3);
+      const alt = (Math.random() * 999 + 400).toFixed(0);
+      hud.textContent = `КООРДИНАТЫ: ${lat}°N · ${lon}°E · ALT: ${alt} km`;
+    }, 1800);
+  </script>
+</body>
+</html>
