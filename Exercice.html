@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KG × ESD Bordeaux — DO GO DREAM // Netrunner Protocol</title>
+  <meta name="description" content="Support de cours Creative Coding — B3 Dev Web ESD Bordeaux — Web Arcade Lab & 404 Museum" />
+  <style>
+    :root{
+      --bg:#050505;
+      --deep:#000000;
+      --panel:rgba(10, 10, 12, 0.85);
+      --text:#e0e0e0;
+      --muted:#6b7280;
+      --net-yellow:#fce100;
+      --net-red:#ff003c;
+      --net-cyan:#00f0ff;
+      --net-green:#00ff66;
+      --line:rgba(0, 240, 255, 0.2);
+      --shadow:0 0 20px rgba(252, 225, 0, 0.1);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    
+    ::selection { background: var(--net-yellow); color: #000; }
+    
+    *{box-sizing:border-box}
+    html{background:var(--deep);scroll-behavior:smooth}
+    body{
+      margin:0;min-height:100vh;overflow-x:hidden;color:var(--text);font-family:var(--sans);
+      background-color: var(--bg);
+      text-transform: uppercase; /* FUI Vibe */
+    }
+
+    /* --- FUI BACKGROUNDS & SCANLINES --- */
+    body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.08;
+      background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, #000 2px, #000 4px);
+    }
+    .noise{position:fixed;inset:-50%;z-index:9998;opacity:.06;pointer-events:none;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100" height="100" filter="url(%23n)" opacity="1"/></svg>');animation:noise 4s steps(5) infinite}
+    @keyframes noise{to{transform:translate3d(-5%,5%,0)}}
+    
+    .watermark {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg);
+      font-family: var(--mono); font-size: 15vw; font-weight: 1000; color: transparent;
+      -webkit-text-stroke: 2px rgba(252, 225, 0, 0.03); z-index: 0; pointer-events: none; white-space: nowrap;
+    }
+
+    .cursor-glow{position:fixed;width:500px;height:500px;margin:-250px 0 0 -250px;z-index:1;pointer-events:none;background:radial-gradient(circle,rgba(0,240,255,.08),transparent 60%);filter:blur(10px);transition:opacity .1s}
+    #matrix{position:fixed;inset:0;z-index:0;opacity:.15;pointer-events:none}
+    #app{position:relative;z-index:4;min-height:100vh;padding:22px clamp(14px,3vw,52px) 64px}
+
+    /* --- TOPBAR --- */
+    .topbar{max-width:1440px;margin:0 auto 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid var(--line);border-radius:0;padding:10px 12px;background:var(--panel);backdrop-filter:blur(10px);border-left: 4px solid var(--net-yellow);}
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .sigil{width:42px;height:42px;display:grid;place-items:center;color:#000;font-family:var(--mono);font-weight:1000;background:var(--net-yellow);clip-path:polygon(10% 0,100% 0,90% 100%,0 100%); letter-spacing: -1px;}
+    .brand strong{display:block;font-size:12px;letter-spacing:.2em;color:var(--net-cyan);}
+    .brand span{display:block;margin-top:2px;color:var(--muted);font-family:var(--mono);font-size:10px; letter-spacing: .1em;}
+    .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .chip{font-family:var(--mono);font-size:10px;letter-spacing:.15em;border:1px solid rgba(255,255,255,.2);padding:6px 10px;color:var(--text);background:transparent;}
+    .chip.live{border:1px solid var(--net-green);color:var(--net-green); box-shadow: 0 0 10px rgba(0,255,102,.2);}
+    .chip.hot{border:1px solid var(--net-red);color:var(--net-red); animation: pulse-red 2s infinite;}
+    @keyframes pulse-red { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* --- SCREENS & LAYOUT --- */
+    .screen{display:none}.screen.active{display:block;animation:fui-enter .4s cubic-bezier(.16,1,.3,1)}
+    @keyframes fui-enter{from{opacity:0;transform:scaleX(0.98); filter:contrast(2) brightness(2);}to{opacity:1;transform:none;filter:none;}}
+    .home{max-width:1440px;margin:0 auto}
+    .hero{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(330px,.93fr);gap:18px;align-items:stretch}
+    
+    .panel{border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden; box-shadow: inset 0 0 40px rgba(0,0,0,0.8);}
+    .hero-main{min-height:430px;padding:clamp(26px,4.7vw,68px); border-top: 2px solid var(--net-yellow);}
+    .hero-main::before{content:"[SYS_CORE_ACTIVE]";position:absolute; right:20px; top:20px; font-family:var(--mono); font-size:10px; color:var(--net-cyan); opacity: 0.5;}
+    .hero-main::after{content:"/// DO_GO_DREAM_PROTOCOL_INITIATED ///";position:absolute;left:28px;bottom:18px;font-family:var(--mono);font-size:10px;letter-spacing:.21em;color:var(--net-red);}
+
+    .eyebrow{position:relative;z-index:1;display:inline-flex;align-items:center;gap:10px;color:var(--net-yellow);font-family:var(--mono);font-size:11px;font-weight:1000;letter-spacing:.2em;margin-bottom:24px; background: rgba(252, 225, 0, 0.1); padding: 4px 10px; border-left: 2px solid var(--net-yellow);}
+    .dot{width:6px;height:6px;background:var(--net-yellow);animation:blink .5s steps(2) infinite}
+    
+    h1{position:relative;z-index:1;margin:0;font-size:clamp(48px,8vw,110px);line-height:.85;letter-spacing:-.05em;}
+    .stroke{display:block;color:transparent;-webkit-text-stroke:1px var(--net-cyan); opacity: 0.8;}
+    .fill{display:block;color:var(--text); text-shadow: 2px 2px 0px var(--net-red), -2px -2px 0px var(--net-cyan);}
+    
+    .glitch{position:relative;}
+    .glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;opacity:0;}
+    .glitch::before{transform:translate(4px,-2px);color:var(--net-red);clip-path:inset(0 0 60% 0); z-index: -1;}
+    .glitch::after{transform:translate(-4px,2px);color:var(--net-cyan);clip-path:inset(40% 0 0 0); z-index: -1;}
+    .glitch:hover::before,.glitch:hover::after{opacity:1;animation:glitch-anim .15s infinite;}
+    @keyframes glitch-anim { 0% { transform: translate(4px,-2px); } 20% { transform: translate(-4px,2px); } 40% { transform: translate(4px,2px); } 60% { transform: translate(-4px,-2px); } 80% { transform: translate(0px,4px); } 100% { transform: translate(0px,0px); } }
+
+    .lead{position:relative;z-index:1;max-width:930px;margin:32px 0 0;color:#aaa;font-size:clamp(14px,1.2vw,18px);line-height:1.6; font-family: var(--mono); border-left: 1px dashed var(--muted); padding-left: 20px;}
+    .lead strong{color:var(--net-yellow);}
+    .lead em{color:var(--net-cyan);font-style:normal;}
+
+    /* --- TERMINAL --- */
+    .terminal{padding:18px;display:flex;flex-direction:column;gap:12px;min-height:430px; border-bottom: 2px solid var(--net-red);}
+    .terminal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+    .lights{display:flex;gap:4px}.lights i{width:8px;height:8px;background:var(--net-red); opacity:0.5;}.lights i:nth-child(2){background:var(--net-yellow);}.lights i:nth-child(3){background:var(--net-cyan); opacity:1;}
+    .terminal-title{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--net-cyan);}
+    .log{font-family:var(--mono);font-size:11px;line-height:1.7;color:#888;min-height:176px;}
+    .log div{border-bottom:1px solid rgba(255,255,255,.03);padding:4px 0;}
+    .log div::before { content: ">_ "; color: var(--net-cyan); }
+    .log b{color:var(--net-green);}
+    .log .warn{color:var(--net-yellow);}
+    .log .pink{color:var(--net-red);}
+    
+    .mission-stats{display:grid;grid-template-columns:1fr 1fr;gap:2px; background: var(--line); border: 1px solid var(--line); padding: 1px;}
+    .stat{padding:10px;background:var(--bg); text-align: center;}
+    .stat b{display:block;font-size:24px;line-height:1;color:var(--text); font-family: var(--mono);}
+    .stat span{display:block;margin-top:4px;color:var(--net-cyan);font-family:var(--mono);font-size:9px;letter-spacing:.15em;}
+    
+    .launch{margin-top:auto;border:1px solid var(--net-yellow);appearance:none;padding:16px;background:transparent;color:var(--net-yellow);font-family:var(--mono);font-weight:1000;letter-spacing:.2em;cursor:pointer;transition:all .2s; position: relative; overflow: hidden;}
+    .launch::before { content: ""; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--net-yellow); transition: .3s; z-index: -1; }
+    .launch:hover{color:#000; box-shadow: 0 0 20px rgba(252,225,0,.4);}
+    .launch:hover::before { left: 0; }
+
+    /* --- MISSIONS / CARDS --- */
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:40px 0 20px; border-bottom: 1px solid var(--line); padding-bottom: 10px;}
+    .section-head h2{font-size:clamp(24px,3vw,40px);line-height:1;letter-spacing:.1em;margin:0; color: var(--text); text-shadow: 2px 0 0 var(--net-red);}
+    .section-head p{max-width:640px;margin:0;color:var(--muted);line-height:1.5; font-family: var(--mono); font-size: 11px;}
+    
+    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+    .card{--accent:var(--net-cyan);min-height:720px;border:1px solid var(--line);background:var(--bg);cursor:pointer;position:relative;transition:.2s all; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%);}
+    .card:nth-child(2){--accent:var(--net-red);}.card:nth-child(3){--accent:var(--net-green);}
+    .card:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:inset 0 0 40px color-mix(in srgb,var(--accent) 15%,transparent);}
+    .card-inner{height:100%;position:relative;padding:26px; display: flex; flex-direction: column;}
+    
+    .rarity{position:relative;z-index:2;display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}
+    .rarity span{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:#000;background:var(--accent);padding:6px 10px; font-weight: bold;}
+    .rarity code{font-family:var(--mono);font-size:10px;color:var(--muted);}
+    
+    .visual{height:240px;border:1px solid var(--accent);background:#000;margin:0 0 26px;position:relative;overflow:hidden;display:grid;place-items:center;}
+    .visual canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.7;}
+    .icon{position:relative;z-index:2;font-family:var(--mono);font-size:clamp(60px,8vw,90px);font-weight:1000;color:transparent; -webkit-text-stroke: 2px var(--accent); text-shadow: 4px 4px 0 rgba(0,0,0,0.5);}
+    
+    .kicker{position:relative;z-index:2;color:var(--accent);font-family:var(--mono);font-size:10px;font-weight:1000;letter-spacing:.2em;margin-bottom:10px}
+    .card h3{position:relative;z-index:2;font-size:clamp(32px,4vw,50px);line-height:.9;letter-spacing:0;margin:0}
+    .card h3 small{display:block;font-size:12px;letter-spacing:.1em;line-height:1.4;color:var(--muted);margin-top:12px; font-family: var(--mono);}
+    .desc{position:relative;z-index:2;color:#999;line-height:1.6;font-size:13px; font-family: var(--mono); margin:20px 0}
+    
+    .tags{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+    .tag{font-family:var(--mono);font-size:9px;color:var(--text);border:1px solid rgba(255,255,255,.1);padding:4px 8px;background:rgba(255,255,255,.02)}
+    
+    .choose{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;border-top:1px dashed var(--line);padding-top:18px}
+    .choose b{font-family:var(--mono);font-size:11px;letter-spacing:.2em;}
+    .arrow{width:40px;height:40px;display:grid;place-items:center;background:var(--accent);color:#000;font-weight:1000;font-size:20px; transition: .2s;}
+    .card:hover .arrow { transform: translateX(10px); }
+
+    /* --- DETAILS SCREEN --- */
+    .detail{max-width:1440px;margin:0 auto;min-height:calc(100vh - 118px);border:1px solid var(--accent);background:var(--bg);position:relative; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%);}
+    .detail-shell{position:relative;z-index:1;display:grid;grid-template-columns:minmax(280px,.3fr) minmax(0,.7fr);min-height:calc(100vh - 118px)}
+    
+    .aside{border-right:1px solid var(--line);padding:22px;background:rgba(0,0,0,.4);}
+    .back{appearance:none;border:1px solid var(--accent);padding:10px 14px;background:transparent;color:var(--accent);font-family:var(--mono);font-size: 10px;font-weight:1000;letter-spacing:.2em;cursor:pointer;transition:.2s;}
+    .back:hover{background:var(--accent); color:#000;}
+    
+    .id{margin-top:24px;border-left:4px solid var(--accent);padding-left:14px;}
+    .id .mini{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--muted);}
+    .id h2{font-size:32px;line-height:1;margin:10px 0; color: var(--text);}
+    .id p{margin:0;color:#888;line-height:1.5; font-family: var(--mono); font-size: 11px;}
+    
+    .mini-screen{height:180px;border:1px solid var(--line);background:#000;margin-top:24px;position:relative;}
+    .mini-screen canvas{width:100%;height:100%;display:block; opacity: 0.5;}
+    
+    .side-metrics{display:grid;gap:1px;margin-top:24px; background: var(--line); border: 1px solid var(--line);}
+    .metric{padding:12px;background:var(--bg);}
+    .metric b{display:block;color:var(--accent);font-family:var(--mono);font-size:10px;letter-spacing:.2em;margin-bottom:6px}
+    .metric span{display:block;color:#999;font-size:11px;line-height:1.5; font-family: var(--mono); text-transform: none;}
+    
+    .main{padding:clamp(24px,4vw,52px); position: relative;}
+    .main::before { content: "/// DO GO DREAM ///"; position: absolute; top: 20px; right: 20px; font-family: var(--mono); font-size: 10px; color: var(--line); }
+    
+    .project-label{display:inline-flex;padding:6px 10px;background:var(--accent);font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:#000;font-weight:1000;}
+    .title{font-size:clamp(40px,6vw,90px);line-height:.85;margin:20px 0 18px; text-shadow: 3px 3px 0 rgba(0,0,0,1), 4px 4px 0 var(--accent);}
+    .subtitle{font-size:clamp(14px,1.5vw,18px);line-height:1.5;color:#aaa;max-width:900px;margin:0 0 32px; font-family: var(--mono); text-transform: none; border-left: 1px dashed var(--muted); padding-left: 20px;}
+    .subtitle strong{color:var(--accent);}
+    
+    .callout{border:1px solid var(--accent);padding:18px 20px;background:rgba(0,0,0,0.5);color:#ccc;line-height:1.5;margin-bottom:32px; font-family: var(--mono); font-size: 13px; text-transform: none;}
+    .callout strong{color:var(--accent); text-transform: uppercase;}
+    
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+    .box{border:1px solid var(--line);background:rgba(0,0,0,.3);padding:18px}
+    .box h4{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--accent);margin:0 0 16px; border-bottom: 1px solid var(--line); padding-bottom: 8px;}
+    .box ul{margin:0;padding-left:14px;color:#999;line-height:1.6;font-size:12px; font-family: var(--mono); text-transform: none;}
+    
+    .missions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+    .mission{border:1px solid rgba(255,255,255,.05);padding:16px;background:var(--bg); border-left: 3px solid var(--accent); transition: .2s;}
+    .mission:hover { background: rgba(255,255,255,.02); border-color: var(--accent); }
+    .mission b{display:block;color:#fff;margin-bottom:8px;letter-spacing:.1em; font-size: 14px;}
+    .mission p{margin:0;color:#777;line-height:1.5;font-size:12px; font-family: var(--mono); text-transform: none;}
+    
+    .deliver{display:flex; flex-wrap: wrap; gap:2px; margin-top:32px; background: var(--line); border: 1px solid var(--line); padding: 1px;}
+    .deliver div{flex: 1 1 calc(20% - 2px); background: var(--bg); padding:14px; text-align: center;}
+    .deliver b{display:block;font-size:20px;line-height:1;color:var(--text);font-family:var(--mono)}
+    .deliver span{display:block;margin-top:6px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--accent);}
+    
+    .project-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+    .pillbtn{border:1px solid var(--text);padding:12px 20px;background:transparent;color:var(--text);font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-decoration:none; transition: .2s;}
+    .pillbtn:hover { background: rgba(255,255,255,.1); }
+    .pillbtn.primary{border:1px solid var(--accent);background:var(--accent);color:#000;font-weight:1000;}
+    .pillbtn.primary:hover{background:transparent; color:var(--accent); box-shadow: 0 0 15px rgba(0,240,255,.3) inset;}
+    
+    .blinkline{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.2em;margin-top:26px}
+    .blinkline::after{content:"_";color:var(--accent);animation:blink .5s steps(2) infinite}
+
+    @media(max-width:1080px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.detail-shell{grid-template-columns:1fr}.aside{border-right:0;border-bottom:1px solid var(--line)}.grid{grid-template-columns:1fr 1fr}.deliver div{flex: 1 1 calc(33% - 2px)}}
+    @media(max-width:700px){#app{padding:12px 10px 48px}.topbar{flex-direction:column;align-items:flex-start}.grid,.missions{grid-template-columns:1fr}.title{font-size:32px}.cursor-glow,.watermark{display:none}}
+  </style>
+</head>
+<body>
+  <div class="watermark">DO GO DREAM // SYSTEM OVERRIDE</div>
+  <canvas id="matrix"></canvas>
+  <div class="noise"></div>
+  <div class="cursor-glow" id="glow"></div>
+  
+  <main id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="sigil">KG</div>
+        <div><strong>ESD_BDX // NETRUNNER_OP</strong><span>CREATIVE_CODING // DO_GO_DREAM // B3</span></div>
+      </div>
+      <div class="top-actions">
+        <span class="chip live">LINK: STABLE</span>
+        <span class="chip hot">ICE: BREACHED</span>
+        <span class="chip">JS_CSS_HTML // V1.0</span>
+      </div>
+    </header>
+
+    <section id="home" class="screen home active">
+      <div class="hero">
+        <div class="panel hero-main">
+          <div class="eyebrow"><i class="dot"></i> SYS_MSG // SESSION O1 // DO GO DREAM</div>
+          <h1><span class="stroke glitch" data-text="CREATIVE">CREATIVE</span><span class="fill glitch" data-text="CODING">CODING</span></h1>
+          <p class="lead">Aujourd’hui le navigateur n'est plus une page. C'est un <strong>terminal compromis</strong>. Vous allez forger un prototype jouable, hacker une erreur système ou déployer une chasse au trésor géolocalisée. <em>Trois vecteurs. Un seul objectif : Make it dream.</em></p>
+        </div>
+        <aside class="panel terminal">
+          <div class="terminal-head"><div class="lights"><i></i><i></i><i></i></div><div class="terminal-title">CTOS_TERMINAL // WATCH_LOGS</div></div>
+          <div class="log" id="terminalLog">
+            <div><b>></b> init netrunner sequence...</div>
+            <div><b>></b> injecting DO_GO_DREAM protocol...</div>
+            <div><b>></b> bypass HTML/CSS/JS restrictions: OK</div>
+            <div><b class="warn">></b> warning: heavy visual artifacts detected</div>
+            <div><b class="pink">></b> target: build high-impact interactive node</div>
+          </div>
+          <div class="mission-stats">
+            <div class="stat"><b>03</b><span>DATASHARDS</span></div>
+            <div class="stat"><b>04H</b><span>UPLOAD_TIME</span></div>
+            <div class="stat"><b>01</b><span>DOM_TARGET</span></div>
+            <div class="stat"><b>∞</b><span>ACCESS_LVL</span></div>
+          </div>
+          <button class="launch" onclick="document.getElementById('missions').scrollIntoView({behavior:'smooth'})">INITIALIZE_BREACH()</button>
+        </aside>
+      </div>
+
+      <div class="section-head" id="missions">
+        <h2>AVAILABLE_DATA_SHARDS</h2>
+        <p>Sélectionnez votre vecteur d'attaque. Trois modules autonomes. Choisissez votre protocole et déployez.</p>
+      </div>
+
+      <div class="cards">
+        <article class="card" data-open="arcade" tabindex="0">
+          <div class="card-inner">
+            <div class="rarity"><span>SHARD_01</span><code>ARCADE_PROTO.EXE</code></div>
+            <div class="visual"><canvas class="cardCanvas" data-mode="arcade"></canvas><div class="icon">[ > ]</div></div>
+            <div class="kicker">EXEC: CORP_GAMIFICATION // PUBLIC_DISPLAY</div>
+            <h3>WEB_ARCADE_LAB <small>Deploy playable loop sequence</small></h3>
+            <p class="desc">Forgez une boucle de gameplay brute dans le navigateur. Destinée aux bornes corpo, showrooms ou écrans pirates. L'interaction doit être viscérale et le feedback instantané.</p>
+            <div class="tags"><span class="tag">GAME_LOOP</span><span class="tag">KEY_EVENTS</span><span class="tag">SCORE_SYS</span><span class="tag">FUI_DESIGN</span></div>
+            <div class="choose"><b>MOUNT_SHARD</b><div class="arrow">→</div></div>
+          </div>
+        </article>
+
+        <article class="card" data-open="museum" tabindex="0">
+          <div class="card-inner">
+            <div class="rarity"><span>SHARD_02</span><code>ERROR_MUSEUM.SYS</code></div>
+            <div class="visual"><canvas class="cardCanvas" data-mode="museum"></canvas><div class="icon">[ ! ]</div></div>
+            <div class="kicker">EXEC: GLITCH_NARRATIVE // UX_HIJACK</div>
+            <h3>404_MUSEUM <small>Weaponize broken web states</small></h3>
+            <p class="desc">Capturez des états d'erreurs (404, 500, Offline) et transformez-les en micro-mondes interactifs. Le vide devient une scène. L'échec devient un voyage narratif.</p>
+            <div class="tags"><span class="tag">DOM_ROUTING</span><span class="tag">UX_TRAPS</span><span class="tag">GLITCH_ART</span><span class="tag">STORY_TELLING</span></div>
+            <div class="choose"><b>MOUNT_SHARD</b><div class="arrow">→</div></div>
+          </div>
+        </article>
+
+        <article class="card" data-open="geohunt" tabindex="0">
+          <div class="card-inner">
+            <div class="rarity"><span>SHARD_03</span><code>GEOHUNT.EXE</code></div>
+            <div class="visual"><canvas class="cardCanvas" data-mode="geo"></canvas><div class="icon">[ ◎ ]</div></div>
+            <div class="kicker">EXEC: FIELD_OPS // GPS_PROTOCOL</div>
+            <h3>GEO_HUNT <small>Deploy real-world treasure nodes</small></h3>
+            <p class="desc">Transformez n'importe quelle rue en terrain de jeu. L'utilisateur scanne un QR code, le GPS détecte sa position et génère 5 indices autour de lui. La ville devient le niveau.</p>
+            <div class="tags"><span class="tag">GEOLOCATION_API</span><span class="tag">LEAFLET.JS</span><span class="tag">QR_DEPLOY</span><span class="tag">MOBILE_FIRST</span></div>
+            <div class="choose"><b>MOUNT_SHARD</b><div class="arrow">→</div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="arcade" class="screen detail" style="--accent:var(--net-cyan)">
+      <div class="detail-shell">
+        <aside class="aside">
+          <button class="back" data-back>[ EXIT_NODE ]</button>
+          <div class="id">
+            <div class="mini">SHARD_ID // 01</div>
+            <h2>ARCADE LAB</h2>
+            <p>Prototype interactif FUI/Arcade. Objectif : boucle de jeu addictive sous 10 secondes.</p>
+          </div>
+          <div class="mini-screen"><canvas class="detailCanvas" data-mode="arcade"></canvas></div>
+          <div class="side-metrics">
+            <div class="metric"><b>FORMAT</b><span>Single Page App / Fullscreen public / No dependencies.</span></div>
+            <div class="metric"><b>INPUT</b><span>Raw Keyboard/Mouse events. No tutorial needed.</span></div>
+            <div class="metric"><b>OUTPUT</b><span>Corpo-ready prototype for physical display.</span></div>
+          </div>
+        </aside>
+        <div class="main">
+          <div class="project-label">EXECUTION_NODE // ARCADE</div>
+          <h2 class="title">WEB ARCADE LAB</h2>
+          <p class="subtitle">Codez une <strong>expérience jouable brutale et minimale</strong>. Pensez FUI, terminaux de sécurité, hacking minigames ou activation marketing nerveuse.</p>
+          <div class="callout"><strong>DIRECTIVE :</strong> Pas de menu complexe. Le joueur doit comprendre sa cible, son score et le temps imparti instantanément.</div>
+
+          <div class="grid">
+            <div class="box"><h4>CORE_REQ</h4><ul><li>One file HTML/CSS/JS</li><li>Fullscreen attract mode</li><li>Visible live score</li><li>Countdown/Pressure</li><li>Win/Fail state</li></ul></div>
+            <div class="box"><h4>TECH_STACK</h4><ul><li>Event Listeners (WASD/Arrows)</li><li>requestAnimationFrame loop</li><li>Collision math (simple)</li><li>Instant DOM feedback</li></ul></div>
+            <div class="box"><h4>CYBER_BONUS</h4><ul><li>Glitch on damage</li><li>Fake terminal boot</li><li>Highscore localStorage</li><li>Scanlines overlay</li></ul></div>
+          </div>
+
+          <div class="missions">
+            <div class="mission"><b>BREACH PROTOCOL</b><p>Reconstruisez une séquence de code avant que la trace ne soit détectée. Temps limité, erreurs punies.</p></div>
+            <div class="mission"><b>CORPO DEFENDER</b><p>Interceptez les paquets de données hostiles tombant en haut de l'écran. Un miss = corruption système.</p></div>
+            <div class="mission"><b>SIGNAL_RUNNER</b><p>Esquivez les blocs de sécurité dans un tunnel abstrait généré en Canvas.</p></div>
+            <div class="mission"><b>DATAMINER_IDLE</b><p>Cliquez frénétiquement pour extraire des cryptos virtuelles, avec des upgrades FUI qui pop-up.</p></div>
+          </div>
+
+          <div class="deliver">
+            <div><b>01</b><span>PLAY_LOOP</span></div><div><b>02</b><span>FUI_DESIGN</span></div><div><b>03</b><span>KIOSK_MODE</span></div><div><b>04</b><span>CLEAN_CODE</span></div><div><b>05</b><span>ELEVATOR_PITCH</span></div>
+          </div>
+          <div class="project-actions"><a class="pillbtn primary" href="#" onclick="return false">> COMPILE_CODE</a><a class="pillbtn" href="#" onclick="window.print();return false">> PRINT_DOCS</a><a class="pillbtn" href="#" onclick="document.documentElement.requestFullscreen?.();return false">> FULLSCREEN</a></div>
+          <div class="blinkline">STATUS: AWAITING COMPILATION...</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="museum" class="screen detail" style="--accent:var(--net-red)">
+      <div class="detail-shell">
+        <aside class="aside">
+          <button class="back" data-back>[ EXIT_NODE ]</button>
+          <div class="id">
+            <div class="mini">SHARD_ID // 02</div>
+            <h2>404 MUSEUM</h2>
+            <p>Sanctuaire des erreurs HTTP. Transformez la frustration en exploration esthétique.</p>
+          </div>
+          <div class="mini-screen"><canvas class="detailCanvas" data-mode="museum"></canvas></div>
+          <div class="side-metrics">
+            <div class="metric"><b>FORMAT</b><span>Multi-states single page or one highly polished glitch room.</span></div>
+            <div class="metric"><b>INPUT</b><span>Exploration, scroll, hover, riddle solving.</span></div>
+            <div class="metric"><b>OUTPUT</b><span>A poetic or terrifying narrative web experience.</span></div>
+          </div>
+        </aside>
+        <div class="main">
+          <div class="project-label">EXECUTION_NODE // MUSEUM</div>
+          <h2 class="title">404 MUSEUM</h2>
+          <p class="subtitle">Détournez les codes de l'erreur web (404, 500, Offline). Ce n'est plus une impasse, c'est une <strong>porte dérobée vers le "Do Go Dream"</strong>, une dimension alternative du web.</p>
+          <div class="callout"><strong>DIRECTIVE :</strong> L'interface doit sembler cassée mais rester ergonomique. L'utilisateur doit avoir envie de rester dans l'erreur.</div>
+
+          <div class="grid">
+            <div class="box"><h4>CORE_REQ</h4><ul><li>Base: HTTP Error code</li><li>Clear user status</li><li>Minimum 1 interaction</li><li>Escape route (Back home)</li><li>Strong emotional design</li></ul></div>
+            <div class="box"><h4>TECH_STACK</h4><ul><li>JS State machine</li><li>Dynamic DOM injection</li><li>CSS micro-animations</li><li>Custom cursor/events</li></ul></div>
+            <div class="box"><h4>CYBER_BONUS</h4><ul><li>Fake console commands</li><li>Creepy hidden text</li><li>Audio APIs (noise)</li><li>Webcam/Mic distortion</li></ul></div>
+          </div>
+
+          <div class="missions">
+            <div class="mission"><b>THE BACKROOMS 404</b><p>Un labyrinthe textuel ou visuel infini généré procéduralement. Il faut trouver l'IP de sortie.</p></div>
+            <div class="mission"><b>500 REACTOR CORE</b><p>Le serveur est en fusion. L'utilisateur a 30s pour appuyer sur les bons switchs CSS pour le refroidir.</p></div>
+            <div class="mission"><b>403 BLACK ICE</b><p>Accès refusé. L'interface attaque l'utilisateur (popups, glitchs) s'il essaie de forcer le passage.</p></div>
+            <div class="mission"><b>OFFLINE_GHOST</b><p>Sans réseau, la page affiche les fantômes en cache (dessins en canvas qui s'effacent lentement).</p></div>
+          </div>
+
+          <div class="deliver">
+            <div><b>01</b><span>SCENE_BUILD</span></div><div><b>02</b><span>UX_NARRATIVE</span></div><div><b>03</b><span>ESCAPE_NODE</span></div><div><b>04</b><span>RAW_STYLE</span></div><div><b>05</b><span>ELEVATOR_PITCH</span></div>
+          </div>
+          <div class="project-actions"><a class="pillbtn primary" href="#" onclick="return false">> HACK_MAINFRAME</a><a class="pillbtn" href="#" onclick="window.print();return false">> PRINT_DOCS</a><a class="pillbtn" href="#" onclick="document.documentElement.requestFullscreen?.();return false">> FULLSCREEN</a></div>
+          <div class="blinkline">STATUS: SYSTEM CORRUPTION IMMINENT...</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="geohunt" class="screen detail" style="--accent:var(--net-green)">
+      <div class="detail-shell">
+        <aside class="aside">
+          <button class="back" data-back>[ EXIT_NODE ]</button>
+          <div class="id">
+            <div class="mini">SHARD_ID // 03</div>
+            <h2>GEO HUNT</h2>
+            <p>Chasse au trésor géolocalisée. Le GPS détecte votre position et génère 5 indices dans votre quartier réel.</p>
+          </div>
+          <div class="mini-screen"><canvas class="detailCanvas" data-mode="geo"></canvas></div>
+          <div class="side-metrics">
+            <div class="metric"><b>FORMAT</b><span>Single HTML file. HTTPS requis. Deploy sur Vercel ou GitHub Pages.</span></div>
+            <div class="metric"><b>INPUT</b><span>GPS natif + QR Code. Mobile-first. Zéro installation.</span></div>
+            <div class="metric"><b>OUTPUT</b><span>Expérience terrain jouable dans n'importe quelle ville du monde.</span></div>
+          </div>
+        </aside>
+        <div class="main">
+          <div class="project-label">EXECUTION_NODE // GEOHUNT</div>
+          <h2 class="title">GEO HUNT</h2>
+          <p class="subtitle">Déployez une <strong>chasse au trésor adaptative</strong>. Le joueur scanne votre QR code depuis son quartier, sa ville, son pays. Le jeu se génère autour de lui en temps réel. <strong>Bordeaux, Lyon, Casablanca — même expérience, partout.</strong></p>
+          <div class="callout"><strong>DIRECTIVE :</strong> Le jeu doit fonctionner sans backend. Geolocation API native + Leaflet.js + Nominatim pour le reverse geocoding. Single HTML file. HTTPS obligatoire pour le GPS.</div>
+
+          <div class="grid">
+            <div class="box"><h4>CORE_REQ</h4><ul><li>Geolocation API native</li><li>5 indices générés autour du joueur</li><li>Validation à 20m du point cible</li><li>Carte Leaflet.js avec tracé</li><li>Écran de victoire + temps</li></ul></div>
+            <div class="box"><h4>TECH_STACK</h4><ul><li>navigator.geolocation</li><li>Leaflet.js + OpenStreetMap</li><li>Nominatim reverse geocoding</li><li>Haversine distance formula</li><li>Deploy Vercel / GitHub Pages</li></ul></div>
+            <div class="box"><h4>CYBER_BONUS</h4><ul><li>Énigmes générées avec nom de rue réel</li><li>Compte à rebours par indice</li><li>Mode nuit (dark map tiles)</li><li>Partage du score via URL</li></ul></div>
+          </div>
+
+          <div class="missions">
+            <div class="mission"><b>SCAN_INIT</b><p>L'utilisateur scanne le QR code. L'app demande l'accès GPS et détecte la position de départ.</p></div>
+            <div class="mission"><b>NODE_GENERATE</b><p>5 points sont générés aléatoirement dans un rayon de 100m à 500m autour du joueur via Haversine.</p></div>
+            <div class="mission"><b>FIELD_RECON</b><p>Chaque indice affiche une énigme textuelle avec le nom de rue réel injecté via Nominatim reverse geocoding.</p></div>
+            <div class="mission"><b>PROXIMITY_LOCK</b><p>À moins de 20m du point cible, validation automatique. Direction + distance mis à jour en temps réel via watchPosition.</p></div>
+          </div>
+
+          <div class="deliver">
+            <div><b>01</b><span>GPS_LOCK</span></div><div><b>02</b><span>MAP_RENDER</span></div><div><b>03</b><span>5_NODES</span></div><div><b>04</b><span>WIN_STATE</span></div><div><b>05</b><span>QR_DEPLOY</span></div>
+          </div>
+          <div class="project-actions"><a class="pillbtn primary" href="#" onclick="return false">> INIT_GPS_PROTOCOL</a><a class="pillbtn" href="#" onclick="window.print();return false">> PRINT_DOCS</a><a class="pillbtn" href="#" onclick="document.documentElement.requestFullscreen?.();return false">> FULLSCREEN</a></div>
+          <div class="blinkline">STATUS: GPS SIGNAL ACQUIRING...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* FUI ENGINE SCRIPT - DO GO DREAM V1.0 */
+    const screens=[...document.querySelectorAll('.screen')];
+    function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id)); window.scrollTo({top:0,behavior:'smooth'}); location.hash=id==='home'?'':id;}
+    document.querySelectorAll('[data-open]').forEach(el=>{el.addEventListener('click',()=>show(el.dataset.open));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(el.dataset.open)}})});
+    document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('home')));
+    if(location.hash.replace('#','')) show(location.hash.replace('#',''));
+
+    const glow=document.getElementById('glow');
+    window.addEventListener('pointermove',e=>{glow.style.transform=`translate(${e.clientX}px,${e.clientY}px)`});
+
+    function fit(c){const d=window.devicePixelRatio||1;const r=c.getBoundingClientRect();c.width=Math.max(1,Math.floor(r.width*d));c.height=Math.max(1,Math.floor(r.height*d));const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return {ctx,w:r.width,h:r.height}}
+
+    /* MATRIX STREAM CYBERPUNK EDITION */
+    const matrix=document.getElementById('matrix');
+    const chars='01X!>_//[DO_GO_DREAM]SYS_ERR';
+    let drops=[];
+    function drawMatrix(){const {ctx,w,h}=fit(matrix);const size=14;const cols=Math.ceil(w/size);if(drops.length!==cols)drops=Array.from({length:cols},()=>Math.random()*h/size);ctx.clearRect(0,0,w,h);ctx.font='bold '+size+'px monospace';for(let i=0;i<cols;i++){const txt=chars[Math.floor(Math.random()*chars.length)];const x=i*size,y=drops[i]*size;ctx.fillStyle=i%5===0?'#ff003c':'#00f0ff';if(i%7===0) ctx.fillStyle='#fce100';ctx.fillText(txt,x,y);if(y>h&&Math.random()>.97)drops[i]=0;drops[i]+=.5+Math.random()*.5}requestAnimationFrame(drawMatrix)}drawMatrix();
+
+    /* FUI CANVAS ANIMATIONS */
+    function makeCanvas(canvas,mode){let t=0;let nodes=Array.from({length:mode==='arcade'?30:50},()=>({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.005,vy:(Math.random()-.5)*.005,r:1+Math.random()*3}));function frame(){const {ctx,w,h}=fit(canvas);t+=.02;ctx.clearRect(0,0,w,h);
+      
+      const isArcade = mode==='arcade'; const isGeo = mode==='geo';
+      const c1 = isArcade ? '0, 240, 255' : isGeo ? '0, 255, 102' : '255, 0, 60';
+      const c2 = isArcade ? '252, 225, 0' : isGeo ? '0, 240, 255' : '255, 255, 255';
+      
+      /* Grid */
+      ctx.strokeStyle=`rgba(${c1},.15)`;ctx.lineWidth=1;
+      for(let y=0;y<h;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+      for(let x=0;x<w;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+      
+      nodes.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1;const x=p.x*w,y=p.y*h;
+        if(isArcade){
+          ctx.fillStyle=`rgba(${c2},${.5+Math.sin(t*5+i)*.5})`;
+          ctx.fillRect(x,y,p.r*3,p.r*3);
+          if(i%3===0){ctx.strokeStyle=`rgba(${c1},.5)`;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-10,y-10);ctx.stroke();}
+        }else{
+          ctx.fillStyle=`rgba(${c1},.4)`;
+          ctx.fillText((Math.random()>0.9?'ERR':'01'),x,y);
+        }
+      });
+      
+      /* FUI Overlays */
+      ctx.font='10px monospace';ctx.fillStyle=`rgba(${c2},.8)`;
+      if(!isArcade){
+        ctx.fillText('WARN_SYS_FAIL_'+Math.floor(t*10)%100, 10, 20);
+        ctx.fillRect(w-30, 10, 20, 5);
+        if(Math.random()>0.9) ctx.fillRect(0,h/2,w,2);
+      }else{
+        ctx.fillText('TARGET_LOCK_ ['+Math.floor(Math.sin(t)*100)+']', 10, h-10);
+        ctx.strokeStyle=`rgba(${c2},.8)`;ctx.strokeRect(w/2-20,h/2-20,40,40);
+        ctx.beginPath();ctx.moveTo(w/2,h/2-25);ctx.lineTo(w/2,h/2-15);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(w/2-25,h/2);ctx.lineTo(w/2-15,h/2);ctx.stroke();
+      }
+      requestAnimationFrame(frame)}frame()}
+    document.querySelectorAll('.cardCanvas,.detailCanvas').forEach(c=>makeCanvas(c,c.dataset.mode));
+
+    /* TERMINAL LOG ROTATION */
+    const lines=['> overriding firewall...','> decrypting DO_GO_DREAM shards...','> intercepting keyboard events...','> forcing FUI display mode...','> establishing connection to ESD_BDX...','> gps_signal: scanning perimeter...','> geohunt_protocol: 5 nodes detected...','> netrunner ready. waiting for input.'];let idx=0;setInterval(()=>{const log=document.getElementById('terminalLog');if(!log)return;idx=(idx+1)%lines.length;const d=document.createElement('div');d.innerHTML=lines[idx];log.appendChild(d);while(log.children.length>6)log.removeChild(log.firstChild)},1800);
+  </script>
+</body>
+</html>
