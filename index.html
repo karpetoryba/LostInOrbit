@@ -300,7 +300,7 @@
       user-select: none;
     }
     .six-seven .six { display: inline-block; }
-    /* generous hitbox over the "6" — anchored to the still container */
+    /* generous hitbox over the "6" - anchored to the still container */
     #six-door {
       position: absolute; top: 8%; left: 7%;
       width: 36%; height: 84%;
@@ -314,7 +314,7 @@
       0%, 100% { transform: rotate(-13deg); }
       50%      { transform: rotate(13deg); }
     }
-    /* Permanent 404 chrome — OUTSIDE #fx so it never corrupts itself. Only while playing. */
+    /* Permanent 404 chrome - OUTSIDE #fx so it never corrupts itself. Only while playing. */
     #err-badge, #status-line { position: fixed; z-index: 40; pointer-events: none; }
     body:not(.playing) #err-badge,
     body:not(.playing) #status-line { display: none; }
@@ -358,17 +358,17 @@
     }
     #home-btn:hover { background: var(--powder); color: var(--navy); transform: translateY(-2px); }
 
-    /* ESC quit confirmation — hard escape hatch behind a confirm so a reflex ESC doesn't eject. */
+    /* ESC quit confirmation - hard escape hatch behind a confirm so a reflex ESC doesn't eject. */
     #esc-confirm { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; background: rgba(20, 18, 40, .72); }
     #esc-confirm.show { display: flex; }
     #esc-confirm .box { background: #322d57; border: 1px solid rgba(188, 212, 240, .3); border-radius: 18px; padding: 28px 32px; text-align: center; max-width: 340px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
     #esc-confirm p { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 20px; }
     #esc-confirm .row { display: flex; gap: 12px; justify-content: center; }
     #esc-confirm button { padding: 10px 22px; border-radius: 999px; font-family: inherit; font-weight: 700; font-size: 13px; letter-spacing: .08em; cursor: pointer; border: 0; }
-    #esc-yes { background: linear-gradient(135deg, var(--rose), #ff7faf); color: #fff; }
+    #esc-yes { position: fixed; z-index: 201; background: linear-gradient(135deg, var(--rose), #ff7faf); color: #fff; transition: left .09s ease, top .09s ease; }
     #esc-no { background: transparent; border: 1.5px solid var(--powder); color: var(--powder); }
 
-    /* P2 — Skibidi OS: a cute pastel fake OS "repairing your connection home". Below chrome (z40). */
+    /* P2 - Skibidi OS: a cute pastel fake OS "repairing your connection home". Below chrome (z40). */
     #fakeos { position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden; font-family: 'Comic Neue', 'Quicksand', sans-serif; }
     #fakeos.show { display: block; }
     .os-bar { position: absolute; top: 0; left: 0; right: 0; height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: linear-gradient(90deg, var(--powder), var(--rose)); color: #2b2950; font-weight: 700; font-size: 13px; }
@@ -385,7 +385,7 @@
     /* the real exit is intentionally indistinguishable from the decoys */
     .wb-go { margin-top: 12px; width: 100%; padding: 11px; border: 0; border-radius: 10px; background: linear-gradient(135deg, var(--rose), #ff7faf); color: #fff; font-family: inherit; font-weight: 700; font-size: 14px; letter-spacing: .04em; cursor: pointer; }
 
-    /* P3 — fake "prove you're a sigma" captcha. */
+    /* P3 - fake "prove you're a sigma" captcha. */
     #captcha { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 18px; font-family: 'Comic Neue', 'Quicksand', sans-serif; }
     #captcha.show { display: flex; }
     .cap-card { width: min(340px, 92vw); background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 26px 70px rgba(20, 18, 40, .5); color: #3a3568; }
@@ -401,7 +401,7 @@
     .cap-verify { padding: 9px 20px; border: 0; border-radius: 8px; background: linear-gradient(135deg, var(--rose), #ff7faf); color: #fff; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
     .cap-msg { min-height: 1.2em; padding: 4px 14px 16px; font-size: clamp(16px, 3.4vw, 22px); font-weight: 800; color: #e0567f; text-align: center; }
 
-    /* P4 — Italian zoo overlays (instruction + DVD-bounce fake watermark). Above chrome. */
+    /* P4 - Italian zoo overlays (instruction + DVD-bounce fake watermark). Above chrome. */
     #ital-instr, #ttwm { position: fixed; z-index: 41; pointer-events: none; font-family: 'Comic Neue', 'Quicksand', sans-serif; }
     #ital-instr { display: none; top: clamp(72px, 11vw, 104px); left: 50%; transform: translateX(-50%); font-weight: 700; font-size: clamp(15px, 3vw, 26px); color: #fff; text-shadow: 0 2px 0 #d23, 0 0 18px rgba(0, 0, 0, .55); white-space: nowrap; }
     #ital-instr.show { display: block; }
@@ -409,7 +409,7 @@
     #ttwm.show { display: block; }
     @keyframes dvd { from { transform: translate(6vw, 16vh); } to { transform: translate(76vw, 82vh); } }
 
-    /* P5 — meltdown: violent shake + spinning deep-fry, all on #fx (one cheap GPU layer). */
+    /* P5 - meltdown: violent shake + spinning deep-fry, all on #fx (one cheap GPU layer). */
     @keyframes meltdown {
       0%   { transform: translate(0, 0)       scale(1.03); filter: hue-rotate(0deg)   saturate(2.6) contrast(1.7); }
       20%  { transform: translate(-7px, 5px)  scale(1.05); filter: hue-rotate(70deg)  saturate(3.2) contrast(2);   }
@@ -420,7 +420,7 @@
     }
     #fx.melt { animation: meltdown .45s linear infinite; }
 
-    /* P3 keeps glitching — the popups + error sounds keep flooding behind the captcha. */
+    /* P3 keeps glitching - the popups + error sounds keep flooding behind the captcha. */
     #fakeos.behind .os-window, #fakeos.behind .os-bar { display: none; }
 
     /* Two 6-7 emojis flank the win screen, doing the gesture. */
@@ -428,7 +428,7 @@
     .win-left { left: clamp(16px, 16vw, 300px); }
     .win-right { right: clamp(16px, 16vw, 300px); }
 
-    /* Win payoff — triumphant, earned. */
+    /* Win payoff - triumphant, earned. */
     .win-404 { position: relative; display: inline-block; }
     .win-404 .tr { position: absolute; font-size: clamp(30px, 6vw, 64px); animation: popIn .5s ease both; }
     .win-404 .tl { top: -10%; left: -18%; }
@@ -441,8 +441,41 @@
     @keyframes popIn { from { transform: scale(.55); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 
+    /* Escape affordance: a small, always-visible quit cross (brief: a visible "back home"). */
+    #quit-x {
+      position: fixed; top: 12px; right: 16px; z-index: 41;
+      display: none; padding: 4px; border: 0; background: transparent;
+      color: rgba(243, 238, 251, .18); font-size: 16px; line-height: 1; cursor: pointer;
+    }
+    body.playing #quit-x { display: block; }
+
+    /* The "coward" escape ending - a real, deadpan 404 reached by bailing out. */
+    #quit-end {
+      position: fixed; inset: 0; z-index: 101;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+      background: radial-gradient(120% 90% at 50% 34%, rgba(43, 41, 80, .55) 0%, rgba(35, 33, 64, .72) 70%, rgba(27, 25, 51, .82) 100%);
+      opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s linear .8s;
+    }
+    #quit-end.show { opacity: 1; visibility: visible; transition: opacity .8s ease; }
+    #quit-end .big {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: clamp(90px, 22vw, 230px); line-height: .9; letter-spacing: .04em;
+      color: transparent; background: linear-gradient(135deg, #9fb4d8, #7b86b8);
+      -webkit-background-clip: text; background-clip: text;
+    }
+    #quit-end h2 { margin-top: 10px; font-size: clamp(14px, 2.4vw, 20px); font-weight: 600; letter-spacing: .26em; color: #c6cdec; }
+    #quit-end p { margin-top: 16px; max-width: 42ch; font-size: clamp(13px, 2vw, 16px); font-weight: 500; line-height: 1.6; color: rgba(243, 238, 251, .78); }
+    #quit-end p .small { display: block; margin-top: 8px; font-size: .85em; color: rgba(243, 238, 251, .45); }
+    #quit-home {
+      margin-top: 30px; padding: 14px 34px; border: 1.5px solid var(--powder); border-radius: 999px;
+      background: transparent; color: var(--powder); font-family: inherit; font-size: 14px; font-weight: 700;
+      letter-spacing: .12em; cursor: pointer; transition: background .25s, color .25s, transform .2s;
+    }
+    #quit-home:hover { background: var(--powder); color: var(--navy); transform: translateY(-2px); }
+
     /* Accessibility: tame only the genuinely intense motion (full-screen meltdown + the lose glitch).
-       The gentle 6-7 sway / floats are kept — they're core to the bit and not vestibular triggers. */
+       The gentle 6-7 sway / floats are kept - they're core to the bit and not vestibular triggers. */
     @media (prefers-reduced-motion: reduce) {
       #fx.melt { animation: none; filter: saturate(1.5) hue-rotate(40deg); }
       #lost .err404, #lost .err404::before, #lost .err404::after { animation: none !important; }
@@ -457,12 +490,13 @@
 
   <div id="err-badge">404</div>
   <div id="status-line">SIGNAL PERDU - localisation de la sortie...</div>
-  <div id="hidden-hint">psst — un bouton est caché sur la page 👀</div>
+  <div id="hidden-hint">psst, un bouton est caché sur la page 👀</div>
+  <button id="quit-x" aria-label="quitter">✕</button>
 
   <div id="menu">
     <img class="astro" src="assets/images/astronaut.png" alt="Astronaute Lost in Orbit" />
     <h1>LOST IN ORBIT</h1>
-    <p>Une planète te ramène chez toi : clique pour la trouver. Les autres explosent — et au bout de 3 erreurs, tu es perdu.</p>
+    <p>Une planète te ramène chez toi : clique pour la trouver. Les autres explosent, et au bout de 3 erreurs, tu es perdu.</p>
     <button id="start">Commencer</button>
   </div>
 
@@ -499,18 +533,31 @@
     <button id="home-btn">&#x21BA; Recommencer le trip</button>
   </div>
 
+  <div id="quit-end">
+    <div class="win-404">
+      <span class="tr tl">🚪</span>
+      <span class="tr tr-r">🚪</span>
+      <span class="tr bl">🚪</span>
+      <span class="tr br">🚪</span>
+      <div class="big">404</div>
+    </div>
+    <h2>SORTIE DE SECOURS</h2>
+    <p>T'es bien sur la bonne page. Mais tu t'es échappé sans trouver la vraie sortie. Faut croire que t'es pas un vrai sigma. 🗿 <span class="small">(t'as pas tout vu.)</span></p>
+    <button id="quit-home">&#x21BA; Revenir à l'accueil</button>
+  </div>
+
   <div id="esc-confirm">
     <div class="box">
-      <p>Quitter le trip et revenir à l'accueil ?</p>
+      <p id="esc-msg">Quitter ?</p>
       <div class="row">
-        <button id="esc-yes">Quitter</button>
-        <button id="esc-no">Rester</button>
+        <button id="esc-yes">Oui</button>
+        <button id="esc-no">Non</button>
       </div>
     </div>
   </div>
 
   <div id="fakeos">
-    <div class="os-bar"><span>🚽 Skibidi OS — réparation de ta connexion vers la maison</span><span>67:67</span></div>
+    <div class="os-bar"><span>🚽 Skibidi OS : réparation de ta connexion vers la maison</span><span>67:67</span></div>
     <div class="os-window">
       <h3>Réparation en cours…</h3>
       <div class="os-track"><div class="os-fill"></div></div>
@@ -550,6 +597,11 @@
     const escConfirm = document.getElementById('esc-confirm');
     const statusEl = document.getElementById('status-line');
     const hiddenHint = document.getElementById('hidden-hint');
+    const quitX = document.getElementById('quit-x');
+    const quitEnd = document.getElementById('quit-end');
+    const escMsg = document.getElementById('esc-msg');
+    const escYes = document.getElementById('esc-yes');
+    const escNo = document.getElementById('esc-no');
 
     /* Status text degrades with the corruption knob; always keeps a "LOST/PERDU" reading. */
     const STATUS = [
@@ -657,10 +709,10 @@
     const FLOAT_FREQ_WIN = TAU / 0.6;   // win screen: big + fast, synced to the 67 emoji's .6s hand rock
 
     /* Each comet sprite's art points a different way; this aligns it to travel direction.
-       The trail always trails correctly regardless — only flip these if a comet looks rotated. */
+       The trail always trails correctly regardless - only flip these if a comet looks rotated. */
     const COMET_ROT_OFFSET = { comet1: Math.PI / 2, comet2: 0 };
 
-    /* Planet lighting tunables — light comes from the central sun */
+    /* Planet lighting tunables - light comes from the central sun */
     const LIGHT_OFFSET = 0.55;
     const TERM_SOFT = 0.55;
 
@@ -872,6 +924,7 @@
       let lo, hi, maxLive;
       if (state === 'orbit') { lo = 6.5; hi = 12; maxLive = 1; }
       else if (state === 'landing') { lo = 1.6; hi = 3.2; maxLive = 2; }
+      else if (state === 'cowardend') { lo = 2.2; hi = 4.5; maxLive = 2; }
       else return;
       cometCooldown -= dt;
       if (cometCooldown <= 0 && comets.length < maxLive) {
@@ -1054,7 +1107,7 @@
 
       if (p.def.ring) drawRing(p, x, y, r, false);
 
-      // Soft atmosphere halo — centred + diffuse, fades outward (no offset ring)
+      // Soft atmosphere halo - centred + diffuse, fades outward (no offset ring)
       const glow = ctx.createRadialGradient(x, y, r * 0.75, x, y, r * 1.9);
       glow.addColorStop(0, p.cGlow);
       glow.addColorStop(1, p.cClear);
@@ -1275,7 +1328,7 @@
         updateParticles(dt);
         drawParticles();
       } else if (state === 'fakeos' || state === 'captcha') {
-        // solar system keeps spinning behind the overlays — the corruption filter is visible here
+        // solar system keeps spinning behind the overlays - the corruption filter is visible here
         planets.forEach(p => { p.angle += p.speed * dt; });
         drawSun();
         drawOrbits();
@@ -1424,7 +1477,7 @@
       window.addEventListener('mouseup', () => { drag = false; handle.style.cursor = 'grab'; });
     }
 
-    /* ── P3: sigma captcha that never validates — your humanity is the problem ── */
+    /* ── P3: sigma captcha that never validates - your humanity is the problem ── */
     const captcha = document.getElementById('captcha');
     const capGrid = captcha.querySelector('.cap-grid');
     const capMsg = document.getElementById('cap-msg');
@@ -1495,7 +1548,7 @@
       buildCapGrid();
     });
 
-    /* ── P4: Italian brainrot zoo — the world mutates; "click the WORST creature" ── */
+    /* ── P4: Italian brainrot zoo - the world mutates; "click the WORST creature" ── */
     const italInstr = document.getElementById('ital-instr');
     const ttwm = document.getElementById('ttwm');
     const ITAL = [
@@ -1547,7 +1600,7 @@
       ctx.restore();
     }
 
-    /* ── P5: meltdown — find and click the REAL 404 among many drifting fakes to escape ── */
+    /* ── P5: meltdown - find and click the REAL 404 among many drifting fakes to escape ── */
     let meltdownT = 0;
     let melt404 = [];
     function goMeltdown() {
@@ -1608,7 +1661,7 @@
       loseAudio = playSfx('assets/audio/lose.mp3', 0.55);
     }
 
-    /* P6 — the win: cut the chaos, calm the system, then a triumphant 404 reveal with it rotating behind. */
+    /* P6 - the win: cut the chaos, calm the system, then a triumphant 404 reveal with it rotating behind. */
     function goTrueEnd() {
       if (state === 'trueend') return;
       clearTimeout(sixHintT1); clearTimeout(sixHintT2);
@@ -1631,6 +1684,62 @@
       }, 800);
     }
 
+    /* Escape route - an escalating troll confirm that bails you out WITHOUT the real win. */
+    const QUIT_STEPS = [
+      { msg: 'Quitter ?', yes: 'Oui', no: 'Non' },
+      { msg: "T'es sûr ? 🥺", yes: 'Ouais', no: 'Non finalement' },
+      { msg: 'Vraiment sûr sûr ? 😭', yes: 'Oui jpp', no: 'Bon ok je reste' },
+      { msg: "Mais... t'auras jamais la vraie sortie 💀", yes: "JM'EN FOUS", no: 'Ok je reste' },
+    ];
+    let quitStep = 0;
+    function renderQuitStep() {
+      const s = QUIT_STEPS[quitStep];
+      escMsg.textContent = s.msg;
+      escYes.textContent = s.yes;
+      escNo.textContent = s.no;
+    }
+    function openQuit() {
+      if (escConfirm.classList.contains('show')) return;
+      quitStep = 0;
+      renderQuitStep();
+      escYes.style.left = (W / 2 - 46) + 'px';
+      escYes.style.top = (H / 2 + 52) + 'px';
+      escConfirm.classList.add('show');
+    }
+    // the "yes, quit" button flees the cursor - escaping is possible but you must corner it
+    function fleeYes(e) {
+      const r = escYes.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const dx = cx - e.clientX, dy = cy - e.clientY;
+      const d = Math.hypot(dx, dy) || 1;
+      const step = 120 + quitStep * 45;   // harder each step
+      let nx = r.left + (dx / d) * step;
+      let ny = r.top + (dy / d) * step;
+      nx = Math.max(8, Math.min(W - r.width - 8, nx));
+      ny = Math.max(8, Math.min(H - r.height - 8, ny));
+      escYes.style.left = nx + 'px';
+      escYes.style.top = ny + 'px';
+    }
+    function goCowardEnd() {
+      clearTimeout(sixHintT1); clearTimeout(sixHintT2);
+      clearOsTimers();
+      state = 'cowardend';
+      stopAllSfx();
+      music.pause();
+      brainrotLoop.pause();
+      canvas.style.cursor = 'default';
+      escConfirm.classList.remove('show');
+      landing.classList.remove('show');
+      fakeos.classList.remove('show', 'behind');
+      captcha.classList.remove('show');
+      italInstr.classList.remove('show');
+      ttwm.classList.remove('show');
+      hiddenHint.classList.remove('show');
+      fx.classList.remove('melt');
+      setCorruption(0);
+      quitEnd.classList.add('show');
+    }
+
     function reset() {
       clearTimeout(sixHintT1); clearTimeout(sixHintT2);
       planets.forEach(p => { p.dead = false; p.angle = Math.random() * TAU; });
@@ -1648,6 +1757,7 @@
       landing.classList.remove('show');
       lost.classList.remove('show');
       real404.classList.remove('show');
+      quitEnd.classList.remove('show');
       escConfirm.classList.remove('show');
       fakeos.classList.remove('show', 'behind');
       captcha.classList.remove('show');
@@ -1740,13 +1850,26 @@
       playSfx('assets/audio/vine-boom.mp3', 0.8);
       goFakeOS();
     });
-    document.getElementById('esc-yes').addEventListener('click', reset);
-    document.getElementById('esc-no').addEventListener('click', () => escConfirm.classList.remove('show'));
+    document.getElementById('quit-home').addEventListener('click', reset);
+    escYes.addEventListener('mouseover', fleeYes);
+    escYes.addEventListener('click', () => {
+      playSfx('assets/audio/vine-boom.mp3', 0.7);   // vine boom each time you catch and confirm "yes, quit"
+      quitStep++;
+      if (quitStep >= QUIT_STEPS.length) { escConfirm.classList.remove('show'); goCowardEnd(); }
+      else renderQuitStep();
+    });
+    escNo.addEventListener('click', () => escConfirm.classList.remove('show'));
+    quitX.addEventListener('click', () => {
+      if (!document.body.classList.contains('playing')) return;
+      if (real404.classList.contains('show') || lost.classList.contains('show') || quitEnd.classList.contains('show')) return;
+      openQuit();
+    });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       if (!document.body.classList.contains('playing')) return;
-      if (real404.classList.contains('show') || lost.classList.contains('show')) return;
-      escConfirm.classList.toggle('show');
+      if (real404.classList.contains('show') || lost.classList.contains('show') || quitEnd.classList.contains('show')) return;
+      if (escConfirm.classList.contains('show')) escConfirm.classList.remove('show');
+      else openQuit();
     });
     document.getElementById('start').addEventListener('click', () => {
       menu.classList.add('hidden');
