@@ -78,31 +78,19 @@
     /* ── Astronaut ── */
     .astronaut-wrap {
       position: relative;
-      width: 220px;
-      height: 220px;
+      width: 200px;
+      height: 200px;
       margin-bottom: -10px;
       animation: float 6s ease-in-out infinite;
+      filter: drop-shadow(0 0 14px var(--cyan)) drop-shadow(0 0 36px var(--purple));
     }
     @keyframes float {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50%       { transform: translateY(-28px) rotate(3deg); }
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50%       { transform: translateY(-30px) rotate(4deg); }
     }
-    .astronaut-wrap img {
+    .astronaut-wrap svg {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 0 18px var(--cyan)) drop-shadow(0 0 40px var(--purple));
-    }
-
-    /* Placeholder shown when no image */
-    .astro-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 120px;
-      filter: drop-shadow(0 0 18px var(--cyan));
     }
 
     /* ── 404 block ── */
@@ -313,10 +301,107 @@
   <!-- Main scene -->
   <div class="scene">
 
-    <!-- Astronaut -->
+    <!-- Astronaut SVG -->
     <div class="astronaut-wrap" id="astronautWrap">
-      <!-- Если в папке images/ есть astronaut.png/jpg/gif — он появится автоматически -->
-      <!-- If no image found, emoji placeholder is shown -->
+      <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" fill="none">
+        <defs>
+          <radialGradient id="helmetGrad" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#b0eeff"/>
+            <stop offset="55%" stop-color="#3a8fbf"/>
+            <stop offset="100%" stop-color="#0a2a40"/>
+          </radialGradient>
+          <radialGradient id="helmetRefl" cx="30%" cy="28%" r="40%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.55)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </radialGradient>
+          <radialGradient id="suitGrad" cx="50%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#d0e8ff"/>
+            <stop offset="60%" stop-color="#7aafda"/>
+            <stop offset="100%" stop-color="#2a5f8a"/>
+          </radialGradient>
+          <radialGradient id="visorGrad" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.9"/>
+            <stop offset="50%" stop-color="#0033aa" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#000820" stop-opacity="1"/>
+          </radialGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- ── Backpack / PLSS ── -->
+        <rect x="74" y="108" width="52" height="64" rx="8" fill="#4a7fa5" stroke="#7abfdf" stroke-width="1.2"/>
+        <rect x="80" y="114" width="40" height="10" rx="3" fill="#2a5f8a"/>
+        <rect x="80" y="128" width="40" height="6" rx="2" fill="#1a3f6a"/>
+        <rect x="82" y="138" width="10" height="10" rx="2" fill="#00f5ff" opacity="0.7"/>
+        <rect x="96" y="138" width="10" height="10" rx="2" fill="#bf00ff" opacity="0.6"/>
+        <rect x="110" y="138" width="10" height="10" rx="2" fill="#0066ff" opacity="0.7"/>
+
+        <!-- ── Legs ── -->
+        <!-- Left leg -->
+        <path d="M88 168 Q82 185 78 200 Q76 208 84 208 Q90 208 92 200 L95 170Z" fill="url(#suitGrad)" stroke="#5a9fc0" stroke-width="1"/>
+        <!-- Right leg -->
+        <path d="M112 168 Q118 185 122 200 Q124 208 116 208 Q110 208 108 200 L105 170Z" fill="url(#suitGrad)" stroke="#5a9fc0" stroke-width="1"/>
+        <!-- Boots left -->
+        <ellipse cx="81" cy="208" rx="10" ry="5" fill="#1a3f6a" stroke="#5a9fc0" stroke-width="1"/>
+        <!-- Boots right -->
+        <ellipse cx="119" cy="208" rx="10" ry="5" fill="#1a3f6a" stroke="#5a9fc0" stroke-width="1"/>
+
+        <!-- ── Suit torso ── -->
+        <rect x="68" y="108" width="64" height="66" rx="14" fill="url(#suitGrad)" stroke="#7abfdf" stroke-width="1.5"/>
+        <!-- Chest panel -->
+        <rect x="80" y="118" width="40" height="28" rx="5" fill="#1a4a6a" stroke="#00f5ff" stroke-width="1" opacity="0.9"/>
+        <!-- Panel lights -->
+        <circle cx="88" cy="126" r="3.5" fill="#00f5ff" filter="url(#glow)"/>
+        <circle cx="100" cy="126" r="3.5" fill="#bf00ff" filter="url(#glow)"/>
+        <circle cx="112" cy="126" r="3.5" fill="#00f5ff" filter="url(#glow)"/>
+        <rect x="84" y="134" width="32" height="4" rx="2" fill="#0066ff" opacity="0.8"/>
+        <rect x="84" y="134" width="18" height="4" rx="2" fill="#00f5ff" opacity="0.9"/>
+        <!-- Collar ring -->
+        <ellipse cx="100" cy="108" rx="30" ry="8" fill="#5a9fc0" stroke="#a0d8ef" stroke-width="1.5"/>
+
+        <!-- ── Arms ── -->
+        <!-- Left arm (raised slightly) -->
+        <path d="M68 118 Q48 108 38 118 Q30 126 36 136 Q42 144 52 138 Q60 133 68 128Z" fill="url(#suitGrad)" stroke="#5a9fc0" stroke-width="1.2"/>
+        <!-- Left glove -->
+        <ellipse cx="34" cy="136" rx="9" ry="7" fill="#1a3f6a" stroke="#5a9fc0" stroke-width="1"/>
+        <!-- Right arm (drifting down) -->
+        <path d="M132 118 Q152 112 162 124 Q170 134 164 144 Q158 152 148 144 Q140 137 132 128Z" fill="url(#suitGrad)" stroke="#5a9fc0" stroke-width="1.2"/>
+        <!-- Right glove -->
+        <ellipse cx="166" cy="144" rx="9" ry="7" fill="#1a3f6a" stroke="#5a9fc0" stroke-width="1"/>
+
+        <!-- ── Helmet shell ── -->
+        <ellipse cx="100" cy="74" rx="40" ry="42" fill="url(#helmetGrad)" stroke="#a0d8ef" stroke-width="2"/>
+        <!-- Helmet outer ring -->
+        <ellipse cx="100" cy="108" rx="34" ry="9" fill="none" stroke="#c0e8ff" stroke-width="2.5"/>
+
+        <!-- ── Visor ── -->
+        <path d="M68 70 Q70 44 100 42 Q130 44 132 70 Q132 90 100 92 Q68 90 68 70Z" fill="url(#visorGrad)"/>
+        <!-- Visor rim -->
+        <path d="M68 70 Q70 44 100 42 Q130 44 132 70 Q132 90 100 92 Q68 90 68 70Z" fill="none" stroke="#00f5ff" stroke-width="1.5" opacity="0.8"/>
+
+        <!-- Visor reflections -->
+        <path d="M76 56 Q84 50 96 52 Q100 53 98 58 Q86 57 78 62Z" fill="white" opacity="0.35"/>
+        <path d="M106 50 Q114 50 118 54 Q116 58 110 56Z" fill="white" opacity="0.25"/>
+
+        <!-- Stars reflected in visor -->
+        <circle cx="82" cy="72" r="1.2" fill="white" opacity="0.6"/>
+        <circle cx="115" cy="65" r="1" fill="white" opacity="0.5"/>
+        <circle cx="108" cy="78" r="0.8" fill="#00f5ff" opacity="0.7"/>
+        <circle cx="88" cy="60" r="0.8" fill="white" opacity="0.4"/>
+
+        <!-- Helmet reflection blob -->
+        <ellipse cx="100" cy="74" rx="40" ry="42" fill="url(#helmetRefl)" opacity="0.35"/>
+
+        <!-- ── Antenna ── -->
+        <line x1="118" y1="36" x2="130" y2="12" stroke="#a0d8ef" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="130" cy="11" r="3.5" fill="#00f5ff" filter="url(#glow)"/>
+
+        <!-- ── Tether rope ── -->
+        <path d="M166 144 Q180 130 185 100 Q188 75 178 55" stroke="#7abfdf" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.6" stroke-linecap="round"/>
+        <circle cx="178" cy="54" r="3" fill="#bf00ff" opacity="0.8"/>
+      </svg>
     </div>
 
     <!-- 404 -->
@@ -414,30 +499,6 @@
       pContainer.appendChild(p);
     }
 
-    /* ── Astronaut image auto-detect ── */
-    const wrap = document.getElementById('astronautWrap');
-    const exts = ['png','jpg','jpeg','gif','webp','svg'];
-    const names = ['astronaut','cosmonaut','space'];
-
-    function tryImage(list) {
-      if (!list.length) {
-        wrap.innerHTML = '<div class="astro-placeholder">👨‍🚀</div>';
-        return;
-      }
-      const src = list.shift();
-      const img = new Image();
-      img.onload = () => { wrap.innerHTML = ''; wrap.appendChild(img); };
-      img.onerror = () => tryImage(list);
-      img.alt = 'astronaut';
-      img.draggable = false;
-      const candidates = [];
-      names.forEach(n => exts.forEach(e => candidates.push(`images/${n}.${e}`)));
-      img.src = src;
-    }
-
-    const candidates = [];
-    names.forEach(n => exts.forEach(e => candidates.push(`images/${n}.${e}`)));
-    tryImage(candidates);
 
     /* ── HUD live coords ── */
     const hud = document.getElementById('hud');
