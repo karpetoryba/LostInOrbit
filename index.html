@@ -1,513 +1,1107 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>404 — Lost in Space</title>
+  <title>404 | Lost in Orbit</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap');
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --cyan:   #00f5ff;
-      --purple: #bf00ff;
-      --blue:   #0066ff;
-      --glow-c: #00f5ff;
+      --ink:    #f3eefb;
+      --rose:   #ff9ec4;
+      --powder: #bcd4f0;
+      --navy:   #2b2950;
     }
 
     html, body {
       width: 100%; height: 100%;
       overflow: hidden;
-      background: #000010;
-      color: #fff;
-      font-family: 'Orbitron', sans-serif;
+      background: #2b2950;
+      color: var(--ink);
+      font-family: 'Quicksand', system-ui, sans-serif;
     }
 
-    /* ── Stars canvas ── */
-    #stars-canvas {
+    #scene { position: fixed; inset: 0; z-index: 0; display: block; }
+
+    /* ── Game over (404 lost) ── */
+    #lost {
       position: fixed;
       inset: 0;
-      z-index: 0;
-    }
-
-    /* ── Grid overlay ── */
-    .grid {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      background-image:
-        linear-gradient(rgba(0,245,255,.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,245,255,.04) 1px, transparent 1px);
-      background-size: 60px 60px;
-      animation: gridMove 20s linear infinite;
-    }
-    @keyframes gridMove {
-      from { background-position: 0 0; }
-      to   { background-position: 60px 60px; }
-    }
-
-    /* ── Scanline ── */
-    .scanline {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 3px,
-        rgba(0,0,0,.15) 3px,
-        rgba(0,0,0,.15) 4px
-      );
-      pointer-events: none;
-    }
-
-    /* ── Main layout ── */
-    .scene {
-      position: relative;
-      z-index: 3;
+      z-index: 6;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      height: 100vh;
-      gap: 0;
-      user-select: none;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(120% 90% at 50% 30%, rgba(70, 64, 111, .62) 0%, rgba(50, 45, 87, .72) 50%, rgba(36, 34, 63, .8) 100%);
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.04);
+      transition: opacity .7s ease, transform .7s ease, visibility 0s linear .7s;
+    }
+    #lost.show {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .astro-lost {
+      position: relative; z-index: 1;
+      width: clamp(120px, 20vw, 190px);
+      height: auto;
+      opacity: .5;
+      filter: grayscale(.3) drop-shadow(0 14px 30px rgba(0, 0, 0, .4));
+      animation: driftAway 9s ease-in-out infinite;
+    }
+    @keyframes driftAway {
+      0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+      50%      { transform: translate(20px, -24px) rotate(10deg); }
+    }
+    #lost .err404 {
+      position: relative; z-index: 1;
+      margin-top: 8px;
+      font-size: clamp(78px, 16vw, 176px);
+      font-weight: 700;
+      line-height: .9;
+      letter-spacing: .04em;
+      color: transparent;
+      background: linear-gradient(135deg, #9fb4d8 0%, #c89ad0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 0 26px rgba(160, 180, 220, .25));
+      animation: lostShake .5s infinite;
+    }
+    #lost .err404::before,
+    #lost .err404::after {
+      content: "404";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      z-index: -1;
+      -webkit-text-fill-color: currentColor;
+    }
+    #lost .err404::before {
+      color: var(--rose);
+      animation: glitchA 1.6s infinite steps(1, end);
+    }
+    #lost .err404::after {
+      color: var(--powder);
+      animation: glitchB 2s infinite steps(1, end);
+    }
+    @keyframes lostShake {
+      0%   { transform: translate(0, 0) skewX(0deg); }
+      20%  { transform: translate(-5px, 2px) skewX(-2deg); }
+      40%  { transform: translate(4px, -3px) skewX(2deg); }
+      60%  { transform: translate(-4px, -2px) skewX(-1deg); }
+      80%  { transform: translate(5px, 2px) skewX(2deg); }
+      100% { transform: translate(0, 0) skewX(0deg); }
+    }
+    @keyframes glitchA {
+      0%   { transform: translate(-3px, 0);   clip-path: inset(0 0 70% 0); opacity: .85; }
+      25%  { transform: translate(-9px, 3px); clip-path: inset(15% 0 52% 0); opacity: .7; }
+      50%  { transform: translate(7px, -3px); clip-path: inset(55% 0 10% 0); opacity: .9; }
+      75%  { transform: translate(-7px, 3px); clip-path: inset(35% 0 40% 0); opacity: .7; }
+      100% { transform: translate(8px, -2px); clip-path: inset(8% 0 78% 0); opacity: .85; }
+    }
+    @keyframes glitchB {
+      0%   { transform: translate(3px, 0);    clip-path: inset(60% 0 8% 0); opacity: .8; }
+      25%  { transform: translate(8px, -3px); clip-path: inset(30% 0 45% 0); opacity: .9; }
+      50%  { transform: translate(-7px, 3px); clip-path: inset(8% 0 72% 0); opacity: .7; }
+      75%  { transform: translate(7px, 3px);  clip-path: inset(48% 0 28% 0); opacity: .85; }
+      100% { transform: translate(-8px, -2px);clip-path: inset(20% 0 55% 0); opacity: .9; }
+    }
+    #lost h2 {
+      position: relative; z-index: 1;
+      margin-top: 4px;
+      font-size: clamp(15px, 2.6vw, 22px);
+      font-weight: 600;
+      letter-spacing: .3em;
+      text-indent: .3em;
+      color: #c6cdec;
+    }
+    #lost p {
+      position: relative; z-index: 1;
+      margin-top: 14px;
+      max-width: 34ch;
+      font-size: clamp(13px, 2.1vw, 16px);
+      font-weight: 500;
+      line-height: 1.5;
+      color: rgba(243, 238, 251, .82);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, .5);
+    }
+    #retry {
+      position: relative; z-index: 1;
+      margin-top: 30px;
+      padding: 14px 34px;
+      border: 1.5px solid var(--powder);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--powder);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      cursor: pointer;
+      transition: background .25s ease, color .25s ease, transform .2s ease;
+    }
+    #retry:hover { background: var(--powder); color: var(--navy); transform: translateY(-2px); }
+    #retry:active { transform: translateY(0); }
+
+    /* ── Landing scene ── */
+    #landing {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(120% 90% at 50% 30%, rgba(70, 64, 111, .62) 0%, rgba(50, 45, 87, .72) 50%, rgba(36, 34, 63, .8) 100%);
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.04);
+      transition: opacity .9s ease, transform .9s ease, visibility 0s linear .9s;
+    }
+    #landing.show {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      transition: opacity .9s ease, transform .9s ease;
     }
 
-    /* ── Astronaut ── */
-    .astronaut-wrap {
+    .astro {
       position: relative;
-      width: 200px;
-      height: 200px;
-      margin-bottom: -10px;
+      z-index: 1;
+      width: clamp(170px, 30vw, 300px);
+      height: auto;
+      filter: drop-shadow(0 18px 40px rgba(43, 41, 80, .55));
       animation: float 6s ease-in-out infinite;
-      filter: drop-shadow(0 0 14px var(--cyan)) drop-shadow(0 0 36px var(--purple));
     }
     @keyframes float {
-      0%, 100% { transform: translateY(0) rotate(-4deg); }
-      50%       { transform: translateY(-30px) rotate(4deg); }
-    }
-    .astronaut-wrap svg {
-      width: 100%;
-      height: 100%;
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50%      { transform: translateY(-26px) rotate(3deg); }
     }
 
-    /* ── 404 block ── */
-    .error-block {
-      position: relative;
-      text-align: center;
-    }
-
-    .error-404 {
-      font-size: clamp(90px, 18vw, 200px);
-      font-weight: 900;
-      letter-spacing: .05em;
-      line-height: 1;
-      color: transparent;
-      background: linear-gradient(135deg, var(--cyan) 0%, var(--purple) 60%, var(--blue) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      text-shadow: none;
-      position: relative;
-      animation: blink404 2.4s step-start infinite;
-    }
-
-    /* Glitch pseudo-layers */
-    .error-404::before,
-    .error-404::after {
-      content: '404';
-      position: absolute;
-      inset: 0;
-      background: inherit;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .error-404::before {
-      animation: glitch1 2.4s infinite;
-      clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
-    }
-    .error-404::after {
-      animation: glitch2 2.4s infinite;
-      clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
-    }
-
-    @keyframes blink404 {
-      0%, 94%, 100% { opacity: 1; }
-      95%, 97%      { opacity: 0; }
-      96%, 98%      { opacity: 1; }
-      99%           { opacity: 0; }
-    }
-
-    @keyframes glitch1 {
-      0%,100%  { transform: translate(0); opacity: 0; }
-      10%,30%  { transform: translate(-4px, 2px); opacity: .7; }
-      20%      { transform: translate(4px,-2px);  opacity: .5; }
-    }
-    @keyframes glitch2 {
-      0%,100%  { transform: translate(0); opacity: 0; }
-      15%,35%  { transform: translate(4px,-3px); opacity: .6; }
-      25%      { transform: translate(-4px,3px);  opacity: .4; }
-    }
-
-    /* Glow border around 404 */
-    .error-glow {
-      position: absolute;
-      inset: -6px;
-      border-radius: 8px;
-      background: transparent;
-      box-shadow:
-        0 0 20px var(--cyan),
-        0 0 60px rgba(0,245,255,.2),
-        inset 0 0 20px rgba(0,245,255,.05);
-      animation: glowPulse 2.4s ease-in-out infinite;
-      pointer-events: none;
-    }
-    @keyframes glowPulse {
-      0%, 100% { opacity: .6; box-shadow: 0 0 20px var(--cyan), 0 0 60px rgba(0,245,255,.2); }
-      50%      { opacity: 1;  box-shadow: 0 0 40px var(--cyan), 0 0 100px rgba(0,245,255,.4), 0 0 160px rgba(191,0,255,.2); }
-    }
-
-    /* ── Status line ── */
-    .status-line {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: clamp(11px, 2vw, 14px);
-      color: var(--cyan);
-      letter-spacing: .18em;
-      text-transform: uppercase;
-      margin-top: 10px;
-      opacity: .8;
-      animation: fadeInUp .8s .4s both;
-    }
-
-    /* ── Sub-text ── */
-    .sub-text {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: clamp(12px, 2.2vw, 16px);
-      color: rgba(255,255,255,.55);
+    #landing h1 {
+      position: relative; z-index: 1;
       margin-top: 18px;
-      letter-spacing: .1em;
-      max-width: 480px;
-      text-align: center;
-      animation: fadeInUp .8s .6s both;
-    }
-
-    /* ── Back button ── */
-    .btn-home {
-      margin-top: 36px;
-      padding: 14px 40px;
-      border: 2px solid var(--cyan);
-      background: transparent;
-      color: var(--cyan);
-      font-family: 'Orbitron', sans-serif;
-      font-size: 13px;
+      font-size: clamp(30px, 6vw, 58px);
       font-weight: 700;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      text-decoration: none;
+      letter-spacing: .14em;
+      text-indent: .14em;
+      color: transparent;
+      background: linear-gradient(135deg, var(--powder), var(--rose));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    #landing p {
+      position: relative; z-index: 1;
+      margin-top: 12px;
+      font-size: clamp(13px, 2.2vw, 17px);
+      font-weight: 500;
+      color: rgba(243, 238, 251, .82);
+      letter-spacing: .03em;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
+    }
+
+    #start, #replay {
+      position: relative; z-index: 1;
+      margin-top: 34px;
+      padding: 14px 34px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--rose), #ff7faf);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .12em;
       cursor: pointer;
-      position: relative;
-      overflow: hidden;
-      transition: color .3s;
-      animation: fadeInUp .8s .8s both;
+      box-shadow: 0 10px 26px rgba(255, 127, 175, .45);
+      transition: transform .2s ease, box-shadow .2s ease;
     }
-    .btn-home::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--cyan);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform .35s ease;
-      z-index: -1;
+    #start:hover, #replay:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(255, 127, 175, .6);
     }
-    .btn-home:hover { color: #000; }
-    .btn-home:hover::before { transform: scaleX(1); }
+    #start:active, #replay:active { transform: translateY(0); }
 
-    /* ── Floating particles ── */
-    .particles {
+    /* ── Start menu ── */
+    #menu {
       position: fixed;
       inset: 0;
-      z-index: 2;
-      pointer-events: none;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(120% 90% at 50% 32%, rgba(46, 44, 84, .55) 0%, rgba(36, 34, 63, .82) 100%);
+      transition: opacity .6s ease, visibility 0s linear .6s;
     }
-    .particle {
-      position: absolute;
-      border-radius: 50%;
-      animation: drift linear infinite;
+    #menu.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    #menu h1 {
+      position: relative; z-index: 1;
+      margin-top: 12px;
+      font-size: clamp(34px, 7vw, 72px);
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-indent: .14em;
+      color: transparent;
+      background: linear-gradient(135deg, var(--powder), var(--rose));
+      -webkit-background-clip: text;
+      background-clip: text;
     }
-
-    /* ── Corner decorations ── */
-    .corner {
-      position: fixed;
-      z-index: 3;
-      width: 60px;
-      height: 60px;
-      pointer-events: none;
-    }
-    .corner--tl { top: 20px; left: 20px;
-      border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
-    .corner--tr { top: 20px; right: 20px;
-      border-top: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
-    .corner--bl { bottom: 20px; left: 20px;
-      border-bottom: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
-    .corner--br { bottom: 20px; right: 20px;
-      border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
-
-    /* ── HUD info ── */
-    .hud {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 4;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 11px;
-      color: rgba(0,245,255,.4);
-      letter-spacing: .15em;
-      text-transform: uppercase;
-      white-space: nowrap;
+    #menu p {
+      position: relative; z-index: 1;
+      margin: 14px auto 0;
+      max-width: 38ch;
+      font-size: clamp(13px, 2vw, 16px);
+      font-weight: 500;
+      line-height: 1.5;
+      color: rgba(243, 238, 251, .7);
     }
 
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
+    /* ── 67 reveal (win) ── */
+    .emoji67 {
+      position: relative; z-index: 1;
+      width: clamp(180px, 32vw, 320px);
+      height: auto;
+      filter: drop-shadow(0 18px 40px rgba(43, 41, 80, .55));
+      transform-origin: 50% 40%;
+      animation: sixseven .6s ease-in-out infinite;
     }
-
-    @keyframes drift {
-      from { transform: translateY(110vh) rotate(0deg); opacity: 0; }
-      10%  { opacity: 1; }
-      90%  { opacity: 1; }
-      to   { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+    @keyframes sixseven {
+      0%, 100% { transform: rotate(-13deg); }
+      50%      { transform: rotate(13deg); }
     }
   </style>
 </head>
 <body>
 
-  <canvas id="stars-canvas"></canvas>
-  <div class="grid"></div>
-  <div class="scanline"></div>
+  <canvas id="scene"></canvas>
 
-  <!-- Corner HUD decorations -->
-  <div class="corner corner--tl"></div>
-  <div class="corner corner--tr"></div>
-  <div class="corner corner--bl"></div>
-  <div class="corner corner--br"></div>
-
-  <!-- Floating particles container -->
-  <div class="particles" id="particles"></div>
-
-  <!-- Main scene -->
-  <div class="scene">
-
-    <!-- Astronaut SVG -->
-    <div class="astronaut-wrap" id="astronautWrap">
-      <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" fill="none">
-        <defs>
-          <radialGradient id="helmetGrad" cx="40%" cy="35%" r="60%">
-            <stop offset="0%" stop-color="#b0eeff"/>
-            <stop offset="55%" stop-color="#3a8fbf"/>
-            <stop offset="100%" stop-color="#0a2a40"/>
-          </radialGradient>
-          <radialGradient id="helmetRefl" cx="30%" cy="28%" r="40%">
-            <stop offset="0%" stop-color="rgba(255,255,255,0.55)"/>
-            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-          </radialGradient>
-          <radialGradient id="suitGrad" cx="50%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#d0e8ff"/>
-            <stop offset="60%" stop-color="#7aafda"/>
-            <stop offset="100%" stop-color="#2a5f8a"/>
-          </radialGradient>
-          <radialGradient id="visorGrad" cx="35%" cy="30%" r="65%">
-            <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.9"/>
-            <stop offset="50%" stop-color="#0033aa" stop-opacity="0.85"/>
-            <stop offset="100%" stop-color="#000820" stop-opacity="1"/>
-          </radialGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="3" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
-
-        <!-- ── Backpack / PLSS ── -->
-        <rect x="74" y="108" width="52" height="64" rx="8" fill="#4a7fa5" stroke="#7abfdf" stroke-width="1.2"/>
-        <rect x="80" y="114" width="40" height="10" rx="3" fill="#2a5f8a"/>
-        <rect x="80" y="128" width="40" height="6" rx="2" fill="#1a3f6a"/>
-        <rect x="82" y="138" width="10" height="10" rx="2" fill="#00f5ff" opacity="0.7"/>
-        <rect x="96" y="138" width="10" height="10" rx="2" fill="#bf00ff" opacity="0.6"/>
-        <rect x="110" y="138" width="10" height="10" rx="2" fill="#0066ff" opacity="0.7"/>
-
-        <!-- ── Legs ── -->
-        <!-- Left leg -->
-        <path d="M88 168 Q82 185 78 200 Q76 208 84 208 Q90 208 92 200 L95 170Z" fill="url(#suitGrad)" stroke="#5a9fc0" stroke-width="1"/>
-        <!-- Right leg -->
-        <path d="M112 168 Q118 185 122 200 Q124 208 116 208 Q110 208 108 200 L105 170Z" fill="url(#suitGrad)" stroke="#5a9fc0" stroke-width="1"/>
-        <!-- Boots left -->
-        <ellipse cx="81" cy="208" rx="10" ry="5" fill="#1a3f6a" stroke="#5a9fc0" stroke-width="1"/>
-        <!-- Boots right -->
-        <ellipse cx="119" cy="208" rx="10" ry="5" fill="#1a3f6a" stroke="#5a9fc0" stroke-width="1"/>
-
-        <!-- ── Suit torso ── -->
-        <rect x="68" y="108" width="64" height="66" rx="14" fill="url(#suitGrad)" stroke="#7abfdf" stroke-width="1.5"/>
-        <!-- Chest panel -->
-        <rect x="80" y="118" width="40" height="28" rx="5" fill="#1a4a6a" stroke="#00f5ff" stroke-width="1" opacity="0.9"/>
-        <!-- Panel lights -->
-        <circle cx="88" cy="126" r="3.5" fill="#00f5ff" filter="url(#glow)"/>
-        <circle cx="100" cy="126" r="3.5" fill="#bf00ff" filter="url(#glow)"/>
-        <circle cx="112" cy="126" r="3.5" fill="#00f5ff" filter="url(#glow)"/>
-        <rect x="84" y="134" width="32" height="4" rx="2" fill="#0066ff" opacity="0.8"/>
-        <rect x="84" y="134" width="18" height="4" rx="2" fill="#00f5ff" opacity="0.9"/>
-        <!-- Collar ring -->
-        <ellipse cx="100" cy="108" rx="30" ry="8" fill="#5a9fc0" stroke="#a0d8ef" stroke-width="1.5"/>
-
-        <!-- ── Arms ── -->
-        <!-- Left arm (raised slightly) -->
-        <path d="M68 118 Q48 108 38 118 Q30 126 36 136 Q42 144 52 138 Q60 133 68 128Z" fill="url(#suitGrad)" stroke="#5a9fc0" stroke-width="1.2"/>
-        <!-- Left glove -->
-        <ellipse cx="34" cy="136" rx="9" ry="7" fill="#1a3f6a" stroke="#5a9fc0" stroke-width="1"/>
-        <!-- Right arm (drifting down) -->
-        <path d="M132 118 Q152 112 162 124 Q170 134 164 144 Q158 152 148 144 Q140 137 132 128Z" fill="url(#suitGrad)" stroke="#5a9fc0" stroke-width="1.2"/>
-        <!-- Right glove -->
-        <ellipse cx="166" cy="144" rx="9" ry="7" fill="#1a3f6a" stroke="#5a9fc0" stroke-width="1"/>
-
-        <!-- ── Helmet shell ── -->
-        <ellipse cx="100" cy="74" rx="40" ry="42" fill="url(#helmetGrad)" stroke="#a0d8ef" stroke-width="2"/>
-        <!-- Helmet outer ring -->
-        <ellipse cx="100" cy="108" rx="34" ry="9" fill="none" stroke="#c0e8ff" stroke-width="2.5"/>
-
-        <!-- ── Visor ── -->
-        <path d="M68 70 Q70 44 100 42 Q130 44 132 70 Q132 90 100 92 Q68 90 68 70Z" fill="url(#visorGrad)"/>
-        <!-- Visor rim -->
-        <path d="M68 70 Q70 44 100 42 Q130 44 132 70 Q132 90 100 92 Q68 90 68 70Z" fill="none" stroke="#00f5ff" stroke-width="1.5" opacity="0.8"/>
-
-        <!-- Visor reflections -->
-        <path d="M76 56 Q84 50 96 52 Q100 53 98 58 Q86 57 78 62Z" fill="white" opacity="0.35"/>
-        <path d="M106 50 Q114 50 118 54 Q116 58 110 56Z" fill="white" opacity="0.25"/>
-
-        <!-- Stars reflected in visor -->
-        <circle cx="82" cy="72" r="1.2" fill="white" opacity="0.6"/>
-        <circle cx="115" cy="65" r="1" fill="white" opacity="0.5"/>
-        <circle cx="108" cy="78" r="0.8" fill="#00f5ff" opacity="0.7"/>
-        <circle cx="88" cy="60" r="0.8" fill="white" opacity="0.4"/>
-
-        <!-- Helmet reflection blob -->
-        <ellipse cx="100" cy="74" rx="40" ry="42" fill="url(#helmetRefl)" opacity="0.35"/>
-
-        <!-- ── Antenna ── -->
-        <line x1="118" y1="36" x2="130" y2="12" stroke="#a0d8ef" stroke-width="1.5" stroke-linecap="round"/>
-        <circle cx="130" cy="11" r="3.5" fill="#00f5ff" filter="url(#glow)"/>
-
-        <!-- ── Tether rope ── -->
-        <path d="M166 144 Q180 130 185 100 Q188 75 178 55" stroke="#7abfdf" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.6" stroke-linecap="round"/>
-        <circle cx="178" cy="54" r="3" fill="#bf00ff" opacity="0.8"/>
-      </svg>
-    </div>
-
-    <!-- 404 -->
-    <div class="error-block">
-      <div class="error-glow"></div>
-      <div class="error-404">404</div>
-    </div>
-
-    <div class="status-line">⚠ SIGNAL_LOST &nbsp;·&nbsp; PAGE_NOT_FOUND &nbsp;·&nbsp; ERR_DEEP_SPACE</div>
-    <div class="sub-text">
-      Страница потеряна в открытом космосе.<br>
-      Связь с сервером разорвана на орбите.
-    </div>
-
-    <a class="btn-home" href="/">&#x2190; &nbsp;Вернуться на базу</a>
+  <div id="menu">
+    <img class="astro" src="assets/images/astronaut.png" alt="Astronaute Lost in Orbit" />
+    <h1>LOST IN ORBIT</h1>
+    <p>Une planète te ramène chez toi : clique pour la trouver. Les autres explosent — et au bout de 3 erreurs, tu es perdu.</p>
+    <button id="start">Commencer</button>
   </div>
 
-  <div class="hud" id="hud">КООРДИНАТЫ: 00.000°N &nbsp;·&nbsp; 00.000°E &nbsp;·&nbsp; ALT: ∞ km</div>
+  <div id="landing">
+    <img class="emoji67" src="assets/images/emoji-67.png" alt="Emoji 67" />
+    <h1>67</h1>
+    <p>Tu cherchais la sortie... c'était un 67.</p>
+    <button id="replay">&#x21BA; Repartir explorer</button>
+  </div>
+
+  <div id="lost">
+    <img class="astro-lost" src="assets/images/astronaut.png" alt="Astronaute à la dérive" />
+    <div class="err404">404</div>
+    <h2>SIGNAL PERDU</h2>
+    <p>Tu as fait exploser toutes tes chances. Plus aucune planète ne te ramène chez toi.</p>
+    <button id="retry">&#x21BA; Réessayer</button>
+  </div>
 
   <script>
-    /* ── Stars ── */
-    const canvas = document.getElementById('stars-canvas');
+    const TAU = Math.PI * 2;
+    const DEBUG = location.search.includes('debug');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const canvas = document.getElementById('scene');
     const ctx = canvas.getContext('2d');
+    const landing = document.getElementById('landing');
+    const lost = document.getElementById('lost');
+    const menu = document.getElementById('menu');
 
-    function resize() {
-      canvas.width  = window.innerWidth;
-      canvas.height = window.innerHeight;
+    const music = new Audio('assets/audio/main-music.mp3');
+    music.loop = true;
+    music.volume = 0.4;
+    let sixSevenAudio = null, loseAudio = null;
+    function playSfx(url, vol) {
+      const a = new Audio(url);
+      a.volume = vol;
+      a.play().catch(() => {});
+      return a;
     }
-    resize();
-    window.addEventListener('resize', resize);
 
-    const STAR_COUNT = 320;
-    const stars = Array.from({ length: STAR_COUNT }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      r: Math.random() * 1.6 + 0.2,
-      speed: Math.random() * 0.3 + 0.05,
-      alpha: Math.random(),
-      dalpha: (Math.random() * 0.012 + 0.004) * (Math.random() < 0.5 ? 1 : -1),
-      hue: Math.random() < 0.15 ? `hsl(${180 + Math.random()*60},100%,80%)` : '#fff',
+    /* Sprites preloaded once; nothing draws them until all are decoded */
+    const SPRITE_SRC = {
+      star1: 'assets/images/star-1.png', star2: 'assets/images/star-2.png',
+      star3: 'assets/images/star-3.png', star4: 'assets/images/star-4.png',
+      comet1: 'assets/images/comet-1.png', comet2: 'assets/images/comet-2.png',
+    };
+    const SPRITES = {};
+    let spritesReady = false;
+    function loadSprites() {
+      const keys = Object.keys(SPRITE_SRC);
+      let pending = keys.length;
+      return new Promise(res => {
+        keys.forEach(k => {
+          const img = new Image();
+          img.onload = img.onerror = () => { if (--pending === 0) res(); };
+          img.src = SPRITE_SRC[k];
+          SPRITES[k] = img;
+        });
+      });
+    }
+
+    /* Pastel re-skin of the reference solar system: [highlight, shadow] + texture per body */
+    const DEFS = [
+      { name: 'Mercure', col: ['#f6dcc4', '#caa382'], rs: 0.42, tex: 'craters' },
+      { name: 'Vénus',   col: ['#ffe0b0', '#e6a36a'], rs: 0.58, tex: 'swirl' },
+      { name: 'Terre',   col: ['#bfe3f5', '#7bb0dc'], rs: 0.62, tex: 'earth' },
+      { name: 'Mars',    col: ['#ffc0ad', '#e08066'], rs: 0.52, tex: 'craters' },
+      { name: 'Jupiter', col: ['#fbe4c6', '#d9ab7e'], rs: 1.00, tex: 'bands' },
+      { name: 'Saturne', col: ['#f7ecc4', '#cdb27c'], rs: 0.86, ring: true, tex: 'bands' },
+      { name: 'Uranus',  col: ['#c8f1e6', '#8ed6c9'], rs: 0.66, tex: 'bands' },
+      { name: 'Neptune', col: ['#cdd2f7', '#9098e2'], rs: 0.64, tex: 'bands' },
+    ];
+
+    const ZOOM_DUR = 1.2;
+    const ZOOM_GROWTH = 18;
+    const LANDING_SPEED = 60;   // planets whirl like crazy on the win screen
+    const FLOAT_AMP = 18;
+    const FLOAT_FREQ = TAU / 6;   // gentle vertical bob during play, ~6s like the astronaut
+    const FLOAT_AMP_WIN = 50;
+    const FLOAT_FREQ_WIN = TAU / 0.6;   // win screen: big + fast, synced to the 67 emoji's .6s hand rock
+
+    /* Each comet sprite's art points a different way; this aligns it to travel direction.
+       The trail always trails correctly regardless — only flip these if a comet looks rotated. */
+    const COMET_ROT_OFFSET = { comet1: Math.PI / 2, comet2: 0 };
+
+    /* Planet lighting tunables — light comes from the central sun */
+    const LIGHT_OFFSET = 0.55;
+    const TERM_SOFT = 0.55;
+
+    let dpr = 1, W = 0, H = 0;
+    let state = 'orbit';
+    let stars = [];
+    let particles = [];
+    let flashes = [];
+    let zoom = null, zoomT = 0, washHold = 0;
+    let correctIndex = 0;
+    let wrong = 0, locked = false, hoverIndex = -1;
+    let comets = [], cometCooldown = 4;
+    let last = 0;
+    let clock = 0;
+    let bgCanvas = null;
+
+    const sun = { x: 0, y: 0, baseY: 0, r: 0 };
+    const planets = DEFS.map(d => ({
+      def: d, angle: Math.random() * TAU, dead: false,
+      orbitRX: 0, orbitRY: 0, radius: 0, speed: 0,
     }));
 
-    function drawStars() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      stars.forEach(s => {
-        s.alpha += s.dalpha;
-        if (s.alpha <= 0 || s.alpha >= 1) s.dalpha *= -1;
-        s.y -= s.speed;
-        if (s.y < 0) { s.y = canvas.height; s.x = Math.random() * canvas.width; }
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = s.hue;
-        ctx.globalAlpha = Math.max(0, Math.min(1, s.alpha));
-        ctx.fill();
-      });
-      ctx.globalAlpha = 1;
+    const easeInCubic = t => t * t * t;
+    function smoothstep(a, b, x) {
+      const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    }
+    function hexA(hex, a) {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    }
+    function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+    function toHex(c) { return '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
+    function mix(a, b, t) { const A = rgb(a), B = rgb(b); return toHex(A.map((v, i) => v + (B[i] - v) * t)); }
+    function shade(hex, f) { return toHex(rgb(hex).map(v => v * f)); }
+    const RING_COLORS = [mix('#f7ecc4', '#cdb27c', 0), mix('#f7ecc4', '#cdb27c', 0.5), mix('#f7ecc4', '#cdb27c', 1)];
 
-      /* Nebula blobs */
-      const blobs = [
-        { x: canvas.width*.15, y: canvas.height*.3,  r: 200, c: 'rgba(100,0,200,.07)' },
-        { x: canvas.width*.85, y: canvas.height*.6,  r: 260, c: 'rgba(0,180,255,.06)' },
-        { x: canvas.width*.5,  y: canvas.height*.8,  r: 180, c: 'rgba(180,0,255,.05)' },
+    /* Deterministic per-planet detail so textures stay stable across frames */
+    function rng(seed) {
+      return function () {
+        seed = (seed + 0x6D2B79F5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function seedTextures() {
+      planets.forEach((p, i) => {
+        const hi = p.def.col[0], sh = p.def.col[1];
+        p.cBody = [hi, mix(hi, sh, 0.30), mix(hi, sh, 0.72), sh, shade(sh, 0.72)];
+        p.cGlow = hexA(hi, 0.20);
+        p.cClear = hexA(hi, 0);
+        p.cVeil = hexA(shade(sh, 0.45), 0.42);
+        p.cRingShadow = hexA(shade(sh, 0.5), 0.20);
+        const rand = rng(i * 977 + 13);
+        if (p.def.tex === 'craters') {
+          p.spots = Array.from({ length: 6 }, () => {
+            const a = rand() * TAU, d = rand() * 0.62;
+            return { dx: Math.cos(a) * d, dy: Math.sin(a) * d, rr: 0.09 + rand() * 0.16 };
+          });
+        } else if (p.def.tex === 'earth') {
+          p.spots = Array.from({ length: 4 }, () => {
+            const a = rand() * TAU, d = rand() * 0.5;
+            return { dx: Math.cos(a) * d, dy: Math.sin(a) * d, rr: 0.22 + rand() * 0.2, rot: rand() * TAU };
+          });
+        }
+      });
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      layout();
+      makeStars();
+      buildBackground();
+    }
+
+    function layout() {
+      sun.x = W * 0.5;
+      sun.baseY = H * 0.5;
+      sun.y = sun.baseY;
+      sun.r = Math.min(W, H) * 0.085;
+      const unit = Math.min(W, H) * 0.052;
+      const maxPlanetR = 1.5 * unit;
+      const margin = unit * 0.6;
+      const minRX = sun.r + maxPlanetR + unit * 0.9;
+      const maxRX = W * 0.5 - maxPlanetR - margin;
+      const maxRY = H * 0.5 - maxPlanetR - margin;
+      const aspect = maxRY / maxRX;
+      planets.forEach((p, i) => {
+        const t = planets.length > 1 ? i / (planets.length - 1) : 0;
+        p.orbitRX = minRX + (maxRX - minRX) * t;
+        p.orbitRY = p.orbitRX * aspect;
+        p.radius = (0.5 + p.def.rs) * unit;
+        p.speed = 0.26 * Math.sqrt(minRX / p.orbitRX) * (reduce ? 0.45 : 1);
+      });
+    }
+
+    /* 3 parallax layers: far/dim/slow -> near/bright/fast. Mostly pale-blue, yellow as accent. */
+    function makeStars() {
+      const LAYERS = [
+        { n: 90, sMin: 5,  sMax: 9,  aMin: .18, aMax: .40, drift: 3,  yellow: 0 },
+        { n: 55, sMin: 8,  sMax: 13, aMin: .35, aMax: .65, drift: 7,  yellow: .20 },
+        { n: 25, sMin: 11, sMax: 17, aMin: .55, aMax: .85, drift: 13, yellow: .35 },
       ];
-      blobs.forEach(b => {
-        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-        g.addColorStop(0, b.c);
-        g.addColorStop(1, 'transparent');
-        ctx.fillStyle = g;
+      const areaScale = Math.min(1.4, Math.max(0.5, (W * H) / (1280 * 720)));
+      const cap = reduce ? 90 : 200;
+      stars = [];
+      for (const L of LAYERS) {
+        let count = Math.round(L.n * areaScale * (reduce ? 0.5 : 1));
+        for (let i = 0; i < count && stars.length < cap; i++) {
+          const yellow = Math.random() < L.yellow;
+          const key = yellow
+            ? (Math.random() < 0.5 ? 'star1' : 'star2')
+            : (Math.random() < 0.5 ? 'star3' : 'star4');
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            size: L.sMin + Math.random() * (L.sMax - L.sMin),
+            base: L.aMin + Math.random() * (L.aMax - L.aMin),
+            tw: Math.random() * TAU,
+            twSpeed: 0.6 + Math.random() * 1.8,
+            drift: L.drift,
+            key,
+          });
+        }
+      }
+    }
+
+    function planetPos(p) {
+      return {
+        x: sun.x + p.orbitRX * Math.cos(p.angle),
+        y: sun.y + p.orbitRY * Math.sin(p.angle),
+      };
+    }
+
+    /* ── Drawing ── */
+    /* The space backdrop only depends on W/H, so render it once per resize and blit it each frame */
+    function buildBackground() {
+      bgCanvas = document.createElement('canvas');
+      bgCanvas.width = Math.max(1, Math.floor(W * dpr));
+      bgCanvas.height = Math.max(1, Math.floor(H * dpr));
+      const b = bgCanvas.getContext('2d');
+      b.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const g = b.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#2b2950');
+      g.addColorStop(0.55, '#3b3568');
+      g.addColorStop(1, '#4a3f6e');
+      b.fillStyle = g;
+      b.fillRect(0, 0, W, H);
+      const blobs = [
+        [W * 0.78, H * 0.26, Math.max(W, H) * 0.32, 'rgba(255,170,210,0.06)'],
+        [W * 0.32, H * 0.82, Math.max(W, H) * 0.34, 'rgba(180,160,255,0.06)'],
+      ];
+      for (const [x, y, r, c] of blobs) {
+        const rg = b.createRadialGradient(x, y, 0, x, y, r);
+        rg.addColorStop(0, c);
+        rg.addColorStop(1, 'transparent');
+        b.fillStyle = rg;
+        b.beginPath();
+        b.arc(x, y, r, 0, TAU);
+        b.fill();
+      }
+    }
+    function drawBackground() {
+      if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0, W, H);
+    }
+
+    function drawStars(dt) {
+      if (!spritesReady) return;
+      for (const s of stars) {
+        if (!reduce) {
+          s.tw += s.twSpeed * dt;
+          s.y -= s.drift * dt;
+          if (s.y < -s.size) { s.y = H + s.size; s.x = Math.random() * W; }
+        }
+        const img = SPRITES[s.key];
+        if (!img || !img.naturalWidth) continue;
+        ctx.globalAlpha = reduce ? s.base : s.base * (0.65 + 0.35 * Math.sin(s.tw));
+        ctx.drawImage(img, s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* ── Comets (canvas sprites, ambient in orbit, lively on landing) ── */
+    function spawnComet() {
+      const key = Math.random() < 0.5 ? 'comet1' : 'comet2';
+      const speed = (0.42 + Math.random() * 0.22) * Math.max(W, H);
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const theta = (32 + Math.random() * 26) * Math.PI / 180;
+      const scale = key === 'comet1' ? 2.0 + Math.random() * 1.0 : 0.9 + Math.random() * 0.45;
+      comets.push({
+        key,
+        x: dir > 0 ? -0.08 * W + Math.random() * 0.5 * W : 0.5 * W + Math.random() * 0.58 * W,
+        y: -0.1 * H - Math.random() * 0.12 * H,
+        vx: dir * speed * Math.cos(theta),
+        vy: speed * Math.sin(theta),
+        scale, life: 0, ttl: 5,
+      });
+    }
+
+    function cometSpawnTick(dt) {
+      if (reduce || !spritesReady) return;
+      let lo, hi, maxLive;
+      if (state === 'orbit') { lo = 6.5; hi = 12; maxLive = 1; }
+      else if (state === 'landing') { lo = 1.6; hi = 3.2; maxLive = 2; }
+      else return;
+      cometCooldown -= dt;
+      if (cometCooldown <= 0 && comets.length < maxLive) {
+        spawnComet();
+        cometCooldown = lo + Math.random() * (hi - lo);
+      }
+    }
+
+    function updateComets(dt) {
+      for (let i = comets.length - 1; i >= 0; i--) {
+        const c = comets[i];
+        c.life += dt;
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        if (c.life > c.ttl || c.y > H + 100 || c.x < -160 || c.x > W + 160) comets.splice(i, 1);
+      }
+    }
+
+    function drawComets() {
+      if (!spritesReady || !comets.length) return;
+      const ceiling = state === 'landing' ? 0.9 : 0.72;
+      for (const c of comets) {
+        const img = SPRITES[c.key];
+        if (!img || !img.naturalWidth) continue;
+        const heading = Math.atan2(c.vy, c.vx);
+        const alpha = Math.min(1, c.life / 0.3) * ceiling;
+        const w = img.naturalWidth * c.scale;
+        const h = img.naturalHeight * c.scale;
+        const trail = w * 3 + 70;
+        const tw = Math.max(3, Math.min(w, h) * 0.7);
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.save();
+        ctx.rotate(heading);
+        ctx.globalCompositeOperation = 'lighter';
+        const tg = ctx.createLinearGradient(0, 0, -trail, 0);
+        tg.addColorStop(0, hexA('#bcd4f0', alpha * 0.6));
+        tg.addColorStop(1, hexA('#bcd4f0', 0));
+        ctx.fillStyle = tg;
+        ctx.fillRect(-trail, -tw / 2, trail, tw);
+        ctx.restore();
+        ctx.rotate(heading + COMET_ROT_OFFSET[c.key]);
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'lighter';
+        const core = Math.max(4, w * 0.45);
+        const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, core);
+        cg.addColorStop(0, hexA('#ffffff', alpha * 0.55));
+        cg.addColorStop(1, hexA('#ffffff', 0));
+        ctx.fillStyle = cg;
         ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.arc(0, 0, core, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawSun() {
+      const halo = ctx.createRadialGradient(sun.x, sun.y, sun.r * 0.6, sun.x, sun.y, sun.r * 2.0);
+      halo.addColorStop(0, 'rgba(255,231,176,0.30)');
+      halo.addColorStop(1, 'rgba(255,231,176,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(sun.x, sun.y, sun.r * 2.0, 0, TAU);
+      ctx.fill();
+
+      const g = ctx.createRadialGradient(
+        sun.x - sun.r * 0.3, sun.y - sun.r * 0.3, sun.r * 0.2, sun.x, sun.y, sun.r);
+      g.addColorStop(0, '#fff8e6');
+      g.addColorStop(0.5, '#ffe9b4');
+      g.addColorStop(1, '#f4cd86');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sun.x, sun.y, sun.r, 0, TAU);
+      ctx.fill();
+    }
+
+    function drawOrbits() {
+      ctx.lineWidth = 1;
+      planets.forEach(p => {
+        ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+        ctx.beginPath();
+        ctx.ellipse(sun.x, sun.y, p.orbitRX, p.orbitRY, 0, 0, TAU);
+        ctx.stroke();
+      });
+    }
+
+    /* Soft-edged elliptical patch: fades to transparent so nothing looks "stuck on" */
+    function softBlob(x, y, rx, ry, rot, color, alpha, edge) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(rx, ry);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, hexA(color, alpha));
+      g.addColorStop(edge, hexA(color, alpha));
+      g.addColorStop(1, hexA(color, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, 1, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTexture(p, x, y, r, lx, ly) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.clip();
+      const dark = p.def.col[1];
+      const tex = p.def.tex;
+      if (tex === 'bands') {
+        const n = 7;
+        for (let i = 0; i < n; i++) {
+          const yy = y - r + (i + 0.5) * (2 * r / n);
+          ctx.fillStyle = hexA(dark, i % 2 ? 0.30 : 0.12);
+          ctx.beginPath();
+          ctx.ellipse(x, yy + Math.sin(i * 1.7) * r * 0.05, r * 1.1, r / n * 0.62, 0, 0, TAU);
+          ctx.fill();
+        }
+        if (p.def.spot) {
+          const sx0 = x + r * 0.3 + lx * 0.1 * r, sy0 = y + r * 0.16 + ly * 0.1 * r;
+          softBlob(sx0, sy0, r * 0.34, r * 0.20, -0.32, dark, 0.16, 0.85);
+          softBlob(sx0, sy0, r * 0.30, r * 0.18, -0.32, p.def.spot, 0.45, 0.55);
+          softBlob(sx0 - r * 0.05, sy0 - r * 0.04, r * 0.12, r * 0.10, -0.32, '#ffffff', 0.14, 0.5);
+        }
+      } else if (tex === 'craters') {
+        (p.spots || []).forEach(s => {
+          const cx = x + s.dx * r, cy = y + s.dy * r, rr = s.rr * r;
+          softBlob(cx + lx * rr * 0.22, cy + ly * rr * 0.22, rr, rr, 0, dark, 0.38, 0.4);
+          softBlob(cx - lx * rr * 0.28, cy - ly * rr * 0.28, rr * 0.7, rr * 0.7, 0, '#ffffff', 0.14, 0.4);
+        });
+      } else if (tex === 'earth') {
+        (p.spots || []).forEach(s => {
+          const cx = x + s.dx * r, cy = y + s.dy * r, rr = s.rr * r;
+          softBlob(cx, cy, rr, rr * 0.8, s.rot, '#a8d6c0', 0.5, 0.7);
+          softBlob(cx + rr * 0.5, cy + rr * 0.3, rr * 0.62, rr * 0.5, s.rot + 1, '#a8d6c0', 0.4, 0.7);
+        });
+        softBlob(x, y - r * 0.78, r * 0.5, r * 0.22, 0, '#f2f8ff', 0.45, 0.6);
+        softBlob(x, y + r * 0.82, r * 0.42, r * 0.18, 0, '#f2f8ff', 0.30, 0.6);
+      } else if (tex === 'swirl') {
+        ctx.globalCompositeOperation = 'lighter';
+        softBlob(x + lx * 0.4 * r, y + ly * 0.4 * r, r * 0.9, r * 0.9, 0, '#fff3da', 0.10, 0.5);
+        ctx.globalCompositeOperation = 'source-over';
+        softBlob(x, y - r * 0.25, r * 0.85, r * 0.12, 0.35, dark, 0.10, 0.5);
+        softBlob(x, y + r * 0.10, r * 0.85, r * 0.12, 0.35, dark, 0.08, 0.5);
+      }
+      ctx.restore();
+    }
+
+    /* Saturn-style ring: graded concentric bands; back half behind body, front half over it */
+    function drawRing(p, x, y, r, front) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.42);
+      if (front) { ctx.beginPath(); ctx.rect(-r * 2.4, 0, r * 4.8, r * 2.4); ctx.clip(); }
+      const bands = [[1.55, 0.16, 0], [1.78, 0.13, 1], [2.0, 0.11, 2]];
+      const a = front ? 0.92 : 0.5;
+      for (const [rad, w, ci] of bands) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * rad, r * rad * 0.31, 0, 0, TAU);
+        ctx.lineWidth = r * w;
+        ctx.strokeStyle = hexA(RING_COLORS[ci], a);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function clipDisc(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip(); }
+
+    function drawPlanet(p, x, y, hint, hover) {
+      const r = p.radius;
+      let lx = sun.x - x, ly = sun.y - y;
+      const ld = Math.hypot(lx, ly) || 1;
+      lx /= ld; ly /= ld;
+      const hx = x + lx * LIGHT_OFFSET * r, hy = y + ly * LIGHT_OFFSET * r;
+      const ang = Math.atan2(ly, lx);
+
+      if (p.def.ring) drawRing(p, x, y, r, false);
+
+      // Soft atmosphere halo — centred + diffuse, fades outward (no offset ring)
+      const glow = ctx.createRadialGradient(x, y, r * 0.75, x, y, r * 1.9);
+      glow.addColorStop(0, p.cGlow);
+      glow.addColorStop(1, p.cClear);
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.9, 0, TAU);
+      ctx.fill();
+
+      // Sun-anchored body
+      const body = ctx.createRadialGradient(hx, hy, r * 0.06, hx, hy, r * 1.5);
+      body.addColorStop(0, p.cBody[0]);
+      body.addColorStop(0.30, p.cBody[1]);
+      body.addColorStop(TERM_SOFT, p.cBody[2]);
+      body.addColorStop(0.86, p.cBody[3]);
+      body.addColorStop(1, p.cBody[4]);
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.fill();
+
+      drawTexture(p, x, y, r, lx, ly);
+
+      // Night veil: deepen the far-from-sun terminator on top of the detail
+      const veil = ctx.createRadialGradient(hx, hy, r * 0.5, hx, hy, r * 1.5);
+      veil.addColorStop(0, 'rgba(0,0,0,0)');
+      veil.addColorStop(TERM_SOFT, 'rgba(0,0,0,0)');
+      veil.addColorStop(1, p.cVeil);
+      ctx.save(); clipDisc(x, y, r);
+      ctx.fillStyle = veil;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.restore();
+
+      // Ring shadow cast on the planet
+      if (p.def.ring) {
+        ctx.save(); clipDisc(x, y, r);
+        ctx.translate(x, y); ctx.rotate(-0.42);
+        ctx.fillStyle = p.cRingShadow;
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.12, r * 1.05, r * 0.16, 0, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Specular sheen on the lit pole (skip gas/cloud bodies)
+      if (p.def.tex !== 'bands' && p.def.tex !== 'swirl') {
+        const sx = x + lx * 0.68 * r, sy = y + ly * 0.68 * r;
+        const spec = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 0.42);
+        spec.addColorStop(0, 'rgba(255,255,255,0.20)');
+        spec.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.save(); clipDisc(x, y, r);
+        ctx.fillStyle = spec;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        ctx.restore();
+      }
+
+      // Bright rim on the lit limb (replaces the flat full white stroke)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r - 0.5, ang - 1.15, ang + 1.15);
+      ctx.strokeStyle = hexA('#ffffff', 0.22);
+      ctx.lineWidth = Math.max(1, r * 0.04);
+      ctx.stroke();
+      ctx.restore();
+
+      if (p.def.ring) drawRing(p, x, y, r, true);
+
+      if (hover) {
+        ctx.beginPath();
+        ctx.arc(x, y, r + Math.max(5, r * 0.16), 0, TAU);
+        ctx.strokeStyle = hexA('#ffffff', 0.5);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      if (hint) {
+        ctx.beginPath();
+        ctx.arc(x, y, r + 9, 0, TAU);
+        ctx.strokeStyle = '#7CFC9B';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
+    function drawPlanets() {
+      planets.forEach((p, i) => {
+        if (p.dead) return;
+        const { x, y } = planetPos(p);
+        drawPlanet(p, x, y, DEBUG && i === correctIndex, i === hoverIndex);
+      });
+    }
+
+    /* ── Explosion ── */
+    function explode(p, x, y) {
+      const n = reduce ? 16 : 34;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * TAU;
+        const sp = 60 + Math.random() * 220;
+        particles.push({
+          x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          life: 0, max: 0.5 + Math.random() * 0.5,
+          size: 2 + Math.random() * 4,
+          col: Math.random() < 0.5 ? p.def.col[0] : p.def.col[1],
+        });
+      }
+      flashes.push({ x, y, r: p.radius * 0.6, max: p.radius * 4, life: 0, dur: 0.5 });
+    }
+
+    function updateParticles(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const q = particles[i];
+        q.life += dt;
+        if (q.life >= q.max) { particles.splice(i, 1); continue; }
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+        q.vx *= 0.96;
+        q.vy *= 0.96;
+      }
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        flashes[i].life += dt;
+        if (flashes[i].life >= flashes[i].dur) flashes.splice(i, 1);
+      }
+    }
+
+    function drawParticles() {
+      flashes.forEach(f => {
+        const k = f.life / f.dur;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r + (f.max - f.r) * k, 0, TAU);
+        ctx.strokeStyle = hexA('#ffffff', (1 - k) * 0.8);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+      particles.forEach(q => {
+        const k = 1 - q.life / q.max;
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, Math.max(0, q.size * k), 0, TAU);
+        ctx.fillStyle = hexA(q.col, k);
         ctx.fill();
       });
-
-      requestAnimationFrame(drawStars);
-    }
-    drawStars();
-
-    /* ── Particles ── */
-    const pContainer = document.getElementById('particles');
-    for (let i = 0; i < 25; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      const size = Math.random() * 5 + 2;
-      const colors = ['#00f5ff','#bf00ff','#0066ff','#ffffff'];
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      Object.assign(p.style, {
-        width:  size + 'px',
-        height: size + 'px',
-        left:   Math.random() * 100 + 'vw',
-        background: color,
-        boxShadow: `0 0 ${size*3}px ${color}`,
-        animationDuration: (Math.random() * 18 + 10) + 's',
-        animationDelay:    (Math.random() * 12) + 's',
-      });
-      pContainer.appendChild(p);
     }
 
+    /* ── Zoom into the correct planet ── */
+    function drawZoom(dt) {
+      zoomT = Math.min(zoomT + dt / ZOOM_DUR, 1);
+      const scale = 1 + easeInCubic(zoomT) * ZOOM_GROWTH;
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(scale, scale);
+      ctx.translate(-zoom.x, -zoom.y);
+      drawSun();
+      drawOrbits();
+      drawPlanets();
+      ctx.restore();
 
-    /* ── HUD live coords ── */
-    const hud = document.getElementById('hud');
-    setInterval(() => {
-      const lat = (Math.random() * 180 - 90).toFixed(3);
-      const lon = (Math.random() * 360 - 180).toFixed(3);
-      const alt = (Math.random() * 999 + 400).toFixed(0);
-      hud.textContent = `КООРДИНАТЫ: ${lat}°N · ${lon}°E · ALT: ${alt} km`;
-    }, 1800);
+      const wash = smoothstep(0.45, 1, zoomT);
+      if (wash > 0) {
+        ctx.fillStyle = hexA(zoom.color, wash);
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (zoomT >= 1) goLanding();
+    }
+
+    /* ── Loop ── */
+    function frame(now) {
+      const dt = Math.min((now - last) / 1000 || 0, 0.05);
+      last = now;
+      if (state !== 'zoom') {
+        clock += dt;
+        const fAmp = state === 'landing' ? FLOAT_AMP_WIN : FLOAT_AMP;
+        const fFreq = state === 'landing' ? FLOAT_FREQ_WIN : FLOAT_FREQ;
+        sun.y = sun.baseY + Math.sin(clock * fFreq) * fAmp;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      drawBackground();
+      updateComets(dt);
+      cometSpawnTick(dt);
+      const zCam = (state === 'zoom' && zoom) ? 1 + easeInCubic(zoomT) * ZOOM_GROWTH * 0.12 : 1;
+      if (zCam !== 1) {
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(zCam, zCam);
+        ctx.translate(-zoom.x, -zoom.y);
+      }
+      drawStars(dt);
+      drawComets();
+      if (zCam !== 1) ctx.restore();
+
+      if (state === 'orbit') {
+        planets.forEach(p => { p.angle += p.speed * dt; });
+        drawSun();
+        drawOrbits();
+        drawPlanets();
+        updateParticles(dt);
+        drawParticles();
+      } else if (state === 'zoom') {
+        drawZoom(dt);
+      } else if (state === 'landing') {
+        planets.forEach(p => { p.angle += p.speed * LANDING_SPEED * dt; });
+        drawSun();
+        drawOrbits();
+        drawPlanets();
+        if (washHold > 0) {
+          washHold = Math.max(0, washHold - dt / 0.9);
+          ctx.fillStyle = hexA(zoom.color, washHold);
+          ctx.fillRect(0, 0, W, H);
+        }
+      } else if (state === 'lost') {
+        planets.forEach(p => { p.angle += p.speed * dt; });
+        drawSun();
+        drawOrbits();
+        drawPlanets();
+        updateParticles(dt);
+        drawParticles();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* ── State transitions ── */
+    function startZoom(p, x, y) {
+      state = 'zoom';
+      zoom = { x, y, color: p.def.col[0] };
+      zoomT = 0;
+      canvas.style.cursor = 'default';
+      music.pause();
+      sixSevenAudio = playSfx('assets/audio/67.mp3', 0.85);
+    }
+
+    function goLanding() {
+      if (state === 'landing') return;
+      state = 'landing';
+      washHold = 1;
+      landing.classList.add('show');
+      comets = [];
+      cometCooldown = 1;
+    }
+
+    function goLost() {
+      state = 'lost';
+      lost.classList.add('show');
+      canvas.style.cursor = 'default';
+      music.pause();
+      loseAudio = playSfx('assets/audio/lose.mp3', 0.85);
+    }
+
+    function reset() {
+      planets.forEach(p => { p.dead = false; p.angle = Math.random() * TAU; });
+      correctIndex = Math.floor(Math.random() * planets.length);
+      particles = [];
+      flashes = [];
+      zoom = null;
+      zoomT = 0;
+      washHold = 0;
+      wrong = 0;
+      locked = false;
+      state = 'orbit';
+      landing.classList.remove('show');
+      lost.classList.remove('show');
+      comets = [];
+      cometCooldown = 5;
+      if (sixSevenAudio) { sixSevenAudio.pause(); sixSevenAudio = null; }
+      if (loseAudio) { loseAudio.pause(); loseAudio = null; }
+      music.currentTime = 0;
+      music.play().catch(() => {});
+      if (DEBUG) console.log('correct planet:', DEFS[correctIndex].name);
+    }
+
+    /* ── Input ── */
+    function hitPlanet(mx, my) {
+      for (let i = 0; i < planets.length; i++) {
+        const p = planets[i];
+        if (p.dead) continue;
+        const { x, y } = planetPos(p);
+        if (Math.hypot(mx - x, my - y) <= p.radius + 8) return i;
+      }
+      return -1;
+    }
+
+    canvas.addEventListener('click', e => {
+      if (state !== 'orbit' || locked || !menu.classList.contains('hidden')) return;
+      const rect = canvas.getBoundingClientRect();
+      const i = hitPlanet(e.clientX - rect.left, e.clientY - rect.top);
+      if (i < 0) return;
+      const p = planets[i];
+      const { x, y } = planetPos(p);
+      if (i === correctIndex) {
+        startZoom(p, x, y);
+      } else {
+        explode(p, x, y);
+        playSfx('assets/audio/explosion.mp3', 0.55);
+        p.dead = true;
+        wrong++;
+        if (wrong >= 3) { locked = true; setTimeout(goLost, 700); }
+      }
+    });
+
+    canvas.addEventListener('mousemove', e => {
+      if (state !== 'orbit' || locked || !menu.classList.contains('hidden')) {
+        canvas.style.cursor = 'default'; hoverIndex = -1; return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      hoverIndex = hitPlanet(e.clientX - rect.left, e.clientY - rect.top);
+      canvas.style.cursor = hoverIndex >= 0 ? 'pointer' : 'default';
+    });
+
+    document.getElementById('replay').addEventListener('click', reset);
+    document.getElementById('retry').addEventListener('click', reset);
+    document.getElementById('start').addEventListener('click', () => {
+      menu.classList.add('hidden');
+      music.currentTime = 0;
+      music.play().catch(() => {});
+      new Image().src = 'assets/images/emoji-67.png';
+    });
+    window.addEventListener('resize', resize);
+
+    /* ── Init ── */
+    resize();
+    seedTextures();
+    correctIndex = Math.floor(Math.random() * planets.length);
+    if (DEBUG) {
+      console.log('correct planet:', DEFS[correctIndex].name);
+      window.__orbit = {
+        planets, sun, pos: planetPos,
+        get correct() { return correctIndex; },
+        get state() { return state; },
+      };
+    }
+    loadSprites().then(() => { spritesReady = true; });
+    requestAnimationFrame(frame);
   </script>
 </body>
 </html>
